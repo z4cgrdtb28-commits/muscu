@@ -659,9 +659,142 @@ h1, h2, p, ol { margin: 0; }
 .fin-bas { margin-top: auto; display: flex; flex-direction: column; gap: 10px; }
 .fin-bas p { font-size: 14px; color: var(--texte-discret); text-align: center; }
 
-/* Haut de l'Accueil (maquette Main) */
-.entete-accueil { display: flex; align-items: center; gap: 12px; }
-.entete-accueil div { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+/* Écran Accueil (maquette Main) */
+.accueil {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  /* Les marges de la maquette sont un peu plus serrées que les autres écrans. */
+  margin: -4px -4px -12px;
+}
+
+.accueil > * { flex-shrink: 0; }
+.accueil .discret { font-size: 13px; color: var(--texte-discret); }
+
+.accueil button {
+  border: none;
+  color: var(--texte);
+  text-align: left;
+}
+
+.entete-accueil { display: flex; align-items: center; gap: 12px; padding: 0 4px 4px; }
+.entete-accueil div { flex: 1; display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+
+.bouton-programme {
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  border-radius: 22px;
+  background: var(--carte);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Phrase du jour */
+.accueil .carte-phrase {
+  width: 100%;
+  background: var(--carte);
+  border-radius: 26px;
+  padding: 16px 16px 16px 18px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.carte-phrase svg { flex-shrink: 0; }
+.phrase-texte { flex: 1; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.phrase-titre { display: flex; align-items: center; gap: 8px; font-size: 11px; font-weight: 700; letter-spacing: 1.2px; color: var(--texte-discret); }
+.points { display: flex; gap: 4px; }
+.points span { width: 5px; height: 5px; border-radius: 3px; background: #3A3D4A; }
+.points span.actif { background: var(--texte); }
+.phrase { font-family: var(--police-titre); font-size: 20px; font-weight: 700; line-height: 1.15; letter-spacing: -0.3px; }
+
+/* Séance du jour */
+.accueil .carte-seance {
+  position: relative;
+  overflow: hidden;
+  width: 100%;
+  min-height: 184px;
+  border-radius: 28px;
+  padding: 18px 18px 18px 20px;
+  background: var(--couleur);
+  color: var(--texte-sur-couleur);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.dessin { position: absolute; }
+.dessin.pousser { right: -14px; top: 14px; }
+.dessin.tirer { right: -6px; top: 10px; }
+.seance-haut { position: relative; display: flex; flex-direction: column; gap: 4px; max-width: 180px; }
+.seance-etiquette { font-size: 13px; font-weight: 700; }
+.seance-titre { font-family: var(--police-titre); font-size: 34px; font-weight: 700; line-height: 1; letter-spacing: -0.8px; }
+.seance-bas { position: relative; width: 100%; display: flex; justify-content: space-between; align-items: flex-end; gap: 8px; font-size: 13px; font-weight: 600; line-height: 1.4; }
+
+.seance-fleche {
+  width: 48px;
+  height: 48px;
+  flex-shrink: 0;
+  border-radius: 24px;
+  background: var(--texte-sur-couleur);
+  color: var(--couleur);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Compteur du mois */
+.carte-mois { background: var(--carte); border-radius: 26px; padding: 16px 18px; display: flex; align-items: center; gap: 14px; }
+.anneau { position: relative; width: 60px; height: 60px; flex-shrink: 0; }
+.anneau svg { position: absolute; inset: 0; }
+.anneau svg + svg { inset: 19px; }
+.mois-texte { flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.grand-nombre { font-family: var(--police-titre); font-size: 28px; font-weight: 700; line-height: 1; }
+.grand-nombre small { font-size: 15px; font-weight: 500; color: var(--texte-discret); }
+.barres { display: flex; align-items: flex-end; gap: 5px; height: 44px; }
+.barres span { width: 10px; border-radius: 5px; background: var(--texte); }
+.barres span.courante { background: var(--couleur); }
+.barres span.future { background: var(--bouton); }
+
+/* Les deux petites cartes */
+.deux-cartes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+
+.petite-carte,
+.accueil .carte-objectif {
+  background: var(--carte);
+  border-radius: 26px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.petite-titre { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+.petite-titre svg { flex-shrink: 0; }
+.couleur-seance { color: var(--couleur); display: flex; }
+
+.pastille-derniere {
+  align-self: flex-start;
+  min-height: 28px;
+  padding: 4px 8px;
+  border-radius: 14px;
+  background: var(--teinte);
+  color: var(--couleur);
+  font-size: 11.5px;
+  letter-spacing: -0.2px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+}
+
+.petite-bas { display: flex; flex-direction: column; gap: 1px; }
+.petite-bas .grand { font-family: var(--police-titre); font-size: 26px; font-weight: 700; line-height: 1; }
+.petite-bas .petit { font-size: 13px; color: var(--texte-secondaire); }
 .salut { font-size: 17px; font-weight: 700; overflow-wrap: anywhere; }
 .date { font-size: 13px; color: var(--texte-discret); }
 

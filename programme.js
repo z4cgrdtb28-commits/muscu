@@ -39,13 +39,14 @@ export const PROGRAMME = [
     jourCourt: 'Lun',
     jourLong: 'Lundi',
     muscles: 'Pecs · Épaules · Triceps',
+    dureeIndicative: 75,
     couleur: '#7AA2F7',
     teinte: '#18223A',
     exercices: [
       exo('Développé couché barre', 3, '6-8', 'barre', ['pecs', 'triceps'], [
         alt('Développé couché haltères', 'halteres'),
         alt('Développé couché machine', 'machine'),
-      ], { poidsDepart: 20 }),
+      ], { poidsDepart: 20, texteObjectif: 'au développé couché' }),
       exo('Développé incliné haltères', 3, '8-10', 'halteres', ['pecs', 'epaules'], [
         alt('Développé incliné barre', 'barre'),
         alt('Développé incliné machine', 'machine'),
@@ -72,13 +73,14 @@ export const PROGRAMME = [
     jourCourt: 'Mar',
     jourLong: 'Mardi',
     muscles: 'Dos · Trapèzes · Biceps',
+    dureeIndicative: 70,
     couleur: '#5CCFC0',
     teinte: '#12302C',
     exercices: [
       exo('Tractions', 3, '6-10', 'corps', ['dos', 'biceps'], [
         alt('Tirage vertical prise large', 'poulie'),
         alt('Tractions assistées machine', 'machine', { assistance: true }),
-      ]),
+      ], { texteObjectif: 'aux tractions' }),
       exo('Rowing machine poitrine appuyée', 3, '8-10', 'machine', ['dos'], [
         alt('Rowing haltère un bras', 'halteres'),
         alt('Rowing poulie basse', 'poulie'),
@@ -109,13 +111,14 @@ export const PROGRAMME = [
     jourCourt: 'Jeu',
     jourLong: 'Jeudi',
     muscles: 'Pecs · Épaules · Triceps',
+    dureeIndicative: 75,
     couleur: '#A390F0',
     teinte: '#221D3A',
     exercices: [
       exo('Développé incliné machine', 3, '8-10', 'machine', ['pecs'], [
         alt('Développé incliné haltères', 'halteres'),
         alt('Développé incliné barre', 'barre'),
-      ]),
+      ], { texteObjectif: 'au développé incliné' }),
       exo('Développé épaules machine', 3, '8-10', 'machine', ['epaules'], [
         alt('Développé militaire haltères assis', 'halteres'),
         alt('Arnold press', 'halteres'),
@@ -146,13 +149,14 @@ export const PROGRAMME = [
     jourCourt: 'Ven',
     jourLong: 'Vendredi',
     muscles: 'Dos · Arrière épaules · Biceps',
+    dureeIndicative: 70,
     couleur: '#E28FC4',
     teinte: '#33192B',
     exercices: [
       exo('Tirage vertical prise large', 3, '10-12', 'poulie', ['dos'], [
         alt('Tractions', 'corps'),
         alt('Tirage vertical prise serrée', 'poulie'),
-      ]),
+      ], { texteObjectif: 'au tirage vertical' }),
       exo('Rowing haltère un bras', 3, '8-10', 'halteres', ['dos'], [
         alt('Rowing machine', 'machine'),
         alt('Rowing poulie basse', 'poulie'),

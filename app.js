@@ -1,17 +1,14 @@
 // Point de départ de l'appli : le menu et le changement d'écran.
-import { PROGRAMME, seanceDuJourOuSuivante } from './programme.js';
-import { ICONES_MENU, ICONE_PERSONNE, icone } from './icones.js';
+import { ICONES_MENU, icone } from './icones.js';
+import { afficherAccueil } from './ecran-accueil.js';
 import { afficherReglages } from './ecran-reglages.js';
-import { lireReglages } from './reglages.js';
-import { formaterDateLongue, echapper } from './formats.js';
 import { afficherProgramme } from './ecran-programme.js';
 import { afficherSeance } from './ecran-seance.js';
 import { afficherFin } from './ecran-fin.js';
 import { lireSeanceEnCours } from './base-de-donnees.js';
-import { demarrerSeance } from './demarrer-seance.js';
 import { fermerFeuille } from './feuille.js';
 
-const VERSION_AFFICHEE = 'Version de l’étape 3';
+const VERSION_AFFICHEE = 'Version de l’étape 4';
 
 // Provisoire : écran affiché tant que la vraie page n'est pas construite.
 function ecranEnAttente(titre, etape) {
@@ -23,38 +20,6 @@ function ecranEnAttente(titre, etape) {
       </header>
       <p class="carte-attente">Cet écran arrive à l’étape ${etape}.</p>`;
   };
-}
-
-// L'accueil provisoire : le haut de la maquette (avec le rond qui ouvre les
-// Réglages), et le bouton pour reprendre une séance.
-async function afficherAccueil(ecran, parametre, estActuel) {
-  const [enCours, reglages] = await Promise.all([lireSeanceEnCours(), lireReglages()]);
-  if (!estActuel()) return;
-
-  const date = formaterDateLongue(new Date());
-  const initiale = reglages.prenom
-    ? echapper([...reglages.prenom][0].toLocaleUpperCase('fr-FR'))
-    : icone(ICONE_PERSONNE, 22);
-
-  ecran.innerHTML = `
-    <header class="entete-accueil">
-      <a class="rond-profil" href="#reglages" aria-label="Ouvrir les réglages" style="--couleur: ${seanceDuJourOuSuivante().couleur}">${initiale}</a>
-      <div>
-        <span class="salut">${reglages.prenom ? `Salut ${echapper(reglages.prenom)}` : 'Salut'}</span>
-        <span class="date">${date.charAt(0).toUpperCase()}${date.slice(1)}</span>
-      </div>
-    </header>
-    <p class="carte-attente">${VERSION_AFFICHEE}. Le reste de l’Accueil arrive à l’étape 4.<br>Touche le rond en haut pour ouvrir les Réglages.</p>`;
-
-  if (!enCours) return;
-  const modele = PROGRAMME.find((s) => s.id === enCours.type);
-  const bouton = document.createElement('button');
-  bouton.type = 'button';
-  bouton.className = 'bouton-lancer';
-  bouton.style.setProperty('--couleur', modele.couleur);
-  bouton.textContent = `Reprendre ${modele.nom}`;
-  bouton.addEventListener('click', () => demarrerSeance(modele.id));
-  ecran.append(bouton);
 }
 
 // Les 4 écrans du menu.
