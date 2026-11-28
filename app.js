@@ -7,6 +7,9 @@ import { afficherSeance } from './ecran-seance.js';
 import { afficherFin } from './ecran-fin.js';
 import { lireSeanceEnCours } from './base-de-donnees.js';
 import { fermerFeuille } from './feuille.js';
+import { surveillerHauteur } from './hauteur.js';
+
+surveillerHauteur();
 
 const VERSION_AFFICHEE = 'Version de l’étape 4';
 

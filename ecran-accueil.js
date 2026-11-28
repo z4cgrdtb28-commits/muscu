@@ -71,7 +71,9 @@ function carteMois({ titre, faites, prevues, barres }) {
   const rempli = Math.round(Math.min(1, prevues ? faites / prevues : 0) * tour);
   const barre = ({ faites: n, etat }) => {
     const hauteur = Math.max(10, Math.min(44, n * 11)); // 4 séances = barre pleine
-    return `<span class="${etat}" style="height: ${etat === 'future' ? 10 : hauteur}px"></span>`;
+    // Une semaine passée sans aucune séance reste grise.
+    const vide = etat === 'passee' && n === 0 ? ' vide' : '';
+    return `<span class="${etat}${vide}" style="height: ${etat === 'future' ? 10 : hauteur}px"></span>`;
   };
   return `
     <a class="carte-mois" href="#historique" aria-label="${titre} : ${faites} sur ${prevues}">

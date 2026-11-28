@@ -79,10 +79,16 @@ h1, h2, p, ol { margin: 0; }
 
 #ecran > * { flex-shrink: 0; }
 
-/* Menu flottant */
+/* Correction de la hauteur sur iPhone (voir hauteur.js) */
+html.hauteur-corrigee,
+html.hauteur-corrigee body { height: var(--hauteur-app); }
+html.hauteur-corrigee #app { bottom: auto; height: var(--hauteur-app); }
+
+/* Menu flottant. En bas : 20px comme la maquette, un peu plus sur les
+   iPhone avec la barre d'accueil, pour ne pas la toucher. */
 .menu-zone {
   flex-shrink: 0;
-  padding: 8px 16px max(20px, env(safe-area-inset-bottom));
+  padding: 8px 16px max(20px, calc(env(safe-area-inset-bottom) - 12px));
 }
 
 .menu {
@@ -757,7 +763,8 @@ h1, h2, p, ol { margin: 0; }
 .barres { display: flex; align-items: flex-end; gap: 5px; height: 44px; }
 .barres span { width: 10px; border-radius: 5px; background: var(--texte); }
 .barres span.courante { background: var(--couleur); }
-.barres span.future { background: var(--bouton); }
+.barres span.future,
+.barres span.vide { background: var(--bouton); }
 
 /* Les deux petites cartes */
 .deux-cartes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
@@ -962,6 +969,8 @@ h1, h2, p, ol { margin: 0; }
   font-size: 0;
   cursor: pointer;
 }
+
+.carte-mesures { font-size: 11px; line-height: 1.5; text-align: center; color: var(--texte-discret); }
 
 /* Écrans pas encore construits */
 .carte-attente {

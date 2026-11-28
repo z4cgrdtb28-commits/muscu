@@ -13,6 +13,7 @@ import {
   formaterDateLongue, echapper,
 } from './formats.js';
 import { demander } from './feuille.js';
+import { mesuresAffichage } from './hauteur.js';
 
 const pluriel = (nombre, mot) => `${nombre} ${mot}${nombre > 1 ? 's' : ''}`;
 const resumer = (seances, pesees) => `${pluriel(seances.length, 'séance')} et ${pluriel(pesees.length, 'pesée')}`;
@@ -158,6 +159,7 @@ export async function afficherReglages(ecran, parametre, estActuel) {
         ${carteCycle()}
         ${cartePaliers()}
         ${carteDonnees()}
+        <p class="carte-mesures">Affichage (version 6) : ${mesuresAffichage()}</p>
       </div>`;
     trouver('.reglages-corps').scrollTop = defilement;
     racine.querySelectorAll('details').forEach((liste) => {
