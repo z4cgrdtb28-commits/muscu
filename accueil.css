@@ -1,29 +1,15 @@
 /* L'ÉCRAN D'ACCUEIL.
-   --couleur et --teinte sont celles de la séance montrée. */
+   --couleur et --teinte sont celles de la séance montrée.
+   Règle de lisibilité : aucun texte sous 15px sur cet écran. */
 
 .accueil {
-  position: relative;
-  isolation: isolate;
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  margin: -14px -4px -8px;
+  gap: 12px;
+  margin: -12px -4px -8px;
 }
 
 .accueil > * { flex-shrink: 0; }
-
-/* Lueur de la couleur de la séance, derrière le haut de l'écran */
-.accueil::before {
-  content: '';
-  position: absolute;
-  z-index: -1;
-  top: -40px;
-  left: -16px;
-  right: -16px;
-  height: 300px;
-  background: radial-gradient(70% 60% at 25% 20%, color-mix(in srgb, var(--couleur) 20%, transparent), transparent 70%);
-  pointer-events: none;
-}
 
 .accueil button {
   border: none;
@@ -31,32 +17,28 @@
   text-align: left;
 }
 
-/* ---------- 1. Bonjour ---------- */
+/* ---------- Bonjour ---------- */
 .a-entete { display: flex; align-items: center; gap: 10px; padding: 0 4px; }
 .a-bonjour { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
-.a-date { font-size: 13px; color: var(--texte-discret); }
+.a-date { font-size: 16px; color: var(--texte-secondaire); }
 
 .a-bonjour h1 {
   font-family: var(--police-titre);
-  font-size: 34px;
+  font-size: 36px;
   font-weight: 700;
   line-height: 1.05;
   letter-spacing: -0.8px;
   overflow-wrap: anywhere;
 }
 
-.a-bonjour h1 span {
-  color: var(--couleur);
-  text-shadow: 0 0 26px color-mix(in srgb, var(--couleur) 65%, transparent);
-}
+.a-bonjour h1 span { color: var(--couleur); }
 
 .a-rond {
-  width: 44px;
-  height: 44px;
+  width: 48px;
+  height: 48px;
   flex-shrink: 0;
-  border-radius: 22px;
+  border-radius: 24px;
   background: var(--carte);
-  border: 1px solid var(--bouton);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -65,165 +47,58 @@
 .a-rond.rond-profil {
   border: 2px solid var(--couleur);
   font-family: var(--police-titre);
-  font-size: 18px;
+  font-size: 20px;
   font-weight: 700;
 }
 
-/* Les cartes partagent le même fond : léger relief et fin contour. */
-.a-semaine,
-.a-seance,
-.accueil .petite-carte {
-  background: linear-gradient(165deg, #20222B, #17181E 60%);
-  border: 1px solid #2A2C37;
+/* ---------- La phrase du jour : juste la phrase ---------- */
+.accueil .phrase {
+  margin: 0;
+  padding: 2px 4px 2px 14px;
+  border-left: 4px solid var(--couleur);
+  font-family: var(--police-titre);
+  font-size: 21px;
+  font-weight: 700;
+  line-height: 1.22;
+  letter-spacing: -0.3px;
 }
 
-/* ---------- 2. Ma semaine ---------- */
-.a-semaine { border-radius: 26px; padding: 12px 12px 6px; display: flex; flex-direction: column; gap: 6px; }
-.a-resume { display: flex; align-items: center; gap: 16px; }
-
-.a-anneau { position: relative; width: 78px; height: 78px; flex-shrink: 0; }
-.a-anneau svg { width: 100%; height: 100%; transform: rotate(-90deg); fill: none; stroke-width: 10; }
-.a-anneau .piste { stroke: var(--bouton); }
-.a-anneau .rempli { stroke: var(--couleur); stroke-linecap: round; filter: drop-shadow(0 0 5px color-mix(in srgb, var(--couleur) 70%, transparent)); }
-.a-anneau > span { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
-.a-anneau strong { font-family: var(--police-titre); font-size: 20px; line-height: 1; }
-.a-anneau small { font-size: 10px; color: var(--texte-discret); }
-
-.a-resume-texte { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
-.a-surtitre { font-size: 11px; font-weight: 700; letter-spacing: 1.2px; color: var(--texte-discret); }
-.a-compte { font-family: var(--police-titre); font-size: 30px; font-weight: 700; line-height: 1; letter-spacing: -0.5px; }
-.a-compte small { font-size: 15px; font-weight: 500; color: var(--texte-discret); letter-spacing: 0; }
-.a-serie { display: flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 600; line-height: 1.3; color: var(--couleur); }
-.a-serie svg { flex-shrink: 0; }
-
-.a-jours { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 2px; }
-
-.accueil .a-jour {
-  min-height: 52px;
-  padding: 2px 0;
-  background: transparent;
-  border-radius: 14px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 4px;
-}
-
-.accueil .a-jour[aria-pressed='true'] { background: #2A2C37; }
-.a-lettre { font-size: 11px; font-weight: 600; color: var(--texte-discret); }
-.a-jour.aujourdhui .a-lettre { color: var(--couleur); font-weight: 700; }
-
-.a-pastille {
-  width: 30px;
-  height: 30px;
-  border-radius: 15px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.a-jour.repos .a-pastille { background: #262833; transform: scale(0.8); }
-.a-jour.faite .a-pastille { background: var(--jour); color: var(--texte-sur-couleur); box-shadow: 0 0 12px -2px var(--jour); }
-.a-jour.prevue .a-pastille { border: 2px solid color-mix(in srgb, var(--jour) 60%, transparent); }
-.a-jour.ratee .a-pastille { border: 2px dashed #5A5D6B; }
-.a-jour.aujourdhui:not(.faite) .a-pastille { border: 2px dashed var(--couleur); background: transparent; transform: none; }
-
-.a-detail { min-height: 17px; font-size: 12.5px; line-height: 1.35; text-align: center; color: var(--texte-secondaire); }
-
-.a-chiffres {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  border-top: 1px solid #2A2C37;
-  padding-top: 4px;
-  text-align: center;
-}
-
-.a-chiffres > * { min-height: 44px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; border-radius: 12px; }
-.a-chiffres strong { font-family: var(--police-titre); font-size: 18px; white-space: nowrap; }
-.a-chiffres span { display: flex; align-items: center; gap: 2px; font-size: 11px; color: var(--texte-discret); white-space: nowrap; }
-/* La 4e case est un bouton vers l'Historique. */
-.a-mois { background: #262833; }
-
-/* ---------- 3. Phrase du jour (le bloc plein) ---------- */
-.accueil .a-phrase {
+/* ---------- La séance ---------- */
+.accueil .a-seance {
   position: relative;
-  overflow: hidden;
   width: 100%;
-  min-height: 74px;
-  border-radius: 22px;
-  padding: 10px 16px;
-  background: linear-gradient(135deg, var(--couleur), color-mix(in srgb, var(--couleur) 78%, #FFFFFF));
+  border-radius: 30px;
+  padding: 20px 20px 18px 22px;
+  background: var(--couleur);
   color: var(--texte-sur-couleur);
   display: flex;
   flex-direction: column;
-  justify-content: center;
-  gap: 4px;
+  gap: 6px;
+  box-shadow: 0 10px 34px -14px var(--couleur);
 }
 
-/* Le dessin de la phrase, en filigrane à droite */
-.a-phrase svg { position: absolute; right: -6px; bottom: -4px; width: 108px; height: 70px; opacity: 0.24; }
-.a-phrase-haut { position: relative; display: flex; align-items: center; gap: 8px; font-size: 11px; font-weight: 700; letter-spacing: 1.2px; }
-.points { display: flex; gap: 4px; }
-.points span { width: 5px; height: 5px; border-radius: 3px; background: rgba(15, 16, 21, 0.25); }
-.points span.actif { width: 14px; background: var(--texte-sur-couleur); }
-.phrase { position: relative; max-width: 90%; font-family: var(--police-titre); font-size: 17px; font-weight: 700; line-height: 1.18; letter-spacing: -0.3px; }
-
-/* ---------- 4. La séance ---------- */
-.a-section { display: flex; flex-direction: column; gap: 4px; }
-.a-titre-section { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 0 4px; }
-.a-titre-section h2 { font-family: var(--police-titre); font-size: 21px; font-weight: 700; letter-spacing: -0.3px; }
-.a-titre-section a { min-height: 28px; display: flex; align-items: center; gap: 2px; font-size: 12px; color: var(--texte-discret); white-space: nowrap; }
-
-.a-seance {
-  border-radius: 28px;
-  overflow: hidden;
-  border-color: color-mix(in srgb, var(--couleur) 40%, #2A2C37);
-  box-shadow: 0 0 34px -12px var(--couleur);
-}
-
-.accueil .a-affiche {
-  position: relative;
-  display: block;
-  width: 100%;
-  height: 214px;
-  padding: 0;
-  overflow: hidden;
-  background: #0F1015;
-}
-
-.illustration { position: absolute; inset: 0; width: 100%; height: 100%; color: var(--couleur); }
-.illustration .athlete { filter: drop-shadow(0 0 5px color-mix(in srgb, var(--couleur) 75%, transparent)); }
-/* Assombrit le bas pour que le titre reste lisible */
-.a-voile {
-  position: absolute;
-  inset: 0;
-  background:
-    radial-gradient(78% 66% at 0% 100%, rgba(10, 11, 15, 0.96) 35%, rgba(10, 11, 15, 0) 100%),
-    linear-gradient(to top, #121318 1%, rgba(18, 19, 24, 0) 30%);
-}
-
-.a-affiche-texte { position: absolute; left: 18px; right: 104px; bottom: 14px; display: flex; flex-direction: column; gap: 2px; }
-.seance-titre { font-family: var(--police-titre); font-size: 34px; font-weight: 700; line-height: 1; letter-spacing: -0.8px; text-shadow: 0 2px 14px #000; }
-.a-muscles { font-size: 13px; font-weight: 600; color: var(--couleur); }
-.a-meta { font-size: 12px; color: var(--texte-secondaire); }
+.seance-etiquette { font-size: 16px; font-weight: 700; }
+.seance-titre { font-family: var(--police-titre); font-size: 48px; font-weight: 700; line-height: 1; letter-spacing: -1.6px; white-space: nowrap; }
+.a-seance-bas { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; max-width: calc(100% - 110px); }
+.a-muscles { font-size: 17px; font-weight: 600; line-height: 1.3; }
+.a-duree { font-family: var(--police-titre); font-size: 20px; font-weight: 700; }
 
 .a-go {
   position: absolute;
-  right: 16px;
-  bottom: 16px;
-  width: 72px;
-  height: 72px;
-  border-radius: 36px;
-  background: var(--couleur);
-  color: var(--texte-sur-couleur);
+  right: 18px;
+  bottom: 18px;
+  width: 96px;
+  height: 96px;
+  border-radius: 48px;
+  background: var(--texte-sur-couleur);
+  color: var(--couleur);
   display: flex;
   align-items: center;
   justify-content: center;
   font-family: var(--police-titre);
-  font-size: 26px;
+  font-size: 36px;
   font-weight: 700;
-  letter-spacing: -0.5px;
-  box-shadow: 0 0 24px -2px var(--couleur);
+  letter-spacing: -1px;
 }
 
 .a-go::after {
@@ -231,71 +106,118 @@
   position: absolute;
   inset: -2px;
   border-radius: inherit;
-  border: 2px solid var(--couleur);
+  border: 3px solid var(--texte-sur-couleur);
   opacity: 0;
 }
 
-.a-exercices { list-style: none; margin: 0; padding: 0 12px; }
-.a-exercices li + li { border-top: 1px solid #2A2C37; }
+/* ---------- Les cartes ---------- */
+.accueil .a-carte {
+  width: 100%;
+  background: var(--carte);
+  border-radius: 24px;
+  padding: 16px 18px;
+}
+
+.a-titre { margin: 0; font-size: 19px; font-weight: 700; line-height: 1.2; }
+
+/* Carte "en ligne" : le titre à gauche, la valeur en grand à droite */
+.accueil .a-ligne { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.a-ligne-texte { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.a-sous-titre { font-size: 15px; color: var(--texte-secondaire); line-height: 1.3; }
+.a-ligne-valeur { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; text-align: right; }
+.a-ligne-valeur strong { font-family: var(--police-titre); font-size: 34px; font-weight: 700; line-height: 1; white-space: nowrap; }
+.a-ligne-valeur strong.en-couleur { color: var(--couleur); }
+.a-ligne-valeur span { font-size: 15px; color: var(--texte-secondaire); line-height: 1.25; }
+
+/* ---------- Ma semaine ---------- */
+.a-semaine { display: flex; flex-direction: column; gap: 8px; }
+.accueil .a-semaine { padding: 14px 12px 4px; }
+.a-semaine-haut { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 0 6px; }
+.a-serie { display: flex; align-items: center; gap: 5px; font-size: 15px; font-weight: 600; color: var(--couleur); }
+.a-compte { font-family: var(--police-titre); font-size: 40px; font-weight: 700; line-height: 1; }
+.a-compte small { font-size: 24px; color: var(--texte-discret); }
+
+.a-jours { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 2px; }
+
+.accueil .a-jour {
+  min-height: 68px;
+  padding: 4px 0;
+  background: transparent;
+  border-radius: 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.accueil .a-jour[aria-pressed='true'] { background: var(--bouton); }
+.a-lettre { font-size: 15px; font-weight: 700; color: var(--texte-secondaire); }
+.a-jour.aujourdhui .a-lettre { color: var(--couleur); }
+.a-pastille { width: 38px; height: 38px; border-radius: 19px; display: flex; align-items: center; justify-content: center; }
+.a-jour.repos .a-pastille { background: #2A2B33; transform: scale(0.6); }
+.a-jour.faite .a-pastille { background: var(--jour); color: var(--texte-sur-couleur); }
+.a-jour.prevue .a-pastille { border: 3px solid color-mix(in srgb, var(--jour) 65%, transparent); }
+.a-jour.ratee .a-pastille { border: 3px dashed #6B6F7D; }
+.a-jour.aujourdhui:not(.faite) .a-pastille { border: 3px dashed var(--couleur); background: transparent; transform: none; }
+
+.a-detail { margin: 0; font-size: 16px; line-height: 1.4; text-align: center; color: var(--texte); }
+.a-detail:empty { display: none; }
+
+.a-mois {
+  min-height: 48px;
+  border-top: 1px solid var(--bouton);
+  padding: 0 6px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  font-size: 16px;
+  color: var(--texte-secondaire);
+}
+
+.a-mois span:last-child { display: flex; align-items: center; gap: 6px; white-space: nowrap; }
+.a-mois strong { font-family: var(--police-titre); font-size: 22px; color: var(--texte); }
+
+/* ---------- Les exercices ---------- */
+.accueil .a-exercices { padding: 16px 14px 6px; display: flex; flex-direction: column; gap: 6px; }
+.a-exercices h2 { padding: 0 4px; }
+.a-exercices ul { list-style: none; margin: 0; padding: 0; }
+.a-exercices li + li { border-top: 1px solid var(--bouton); }
 
 .accueil .a-exercice {
   width: 100%;
-  min-height: 56px;
-  padding: 8px 2px;
+  min-height: 64px;
+  padding: 10px 4px;
   background: transparent;
   display: flex;
   align-items: center;
   gap: 12px;
 }
 
-.a-tuile { width: 38px; height: 38px; flex-shrink: 0; border-radius: 12px; background: var(--teinte); color: var(--couleur); display: flex; align-items: center; justify-content: center; }
-.a-exercice-nom { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; font-size: 14px; font-weight: 600; line-height: 1.25; }
-.a-exercice-nom small { font-size: 12px; font-weight: 400; color: var(--texte-discret); }
-.a-chevron { display: flex; color: var(--texte-discret); transition: transform 0.2s ease; }
-.a-exercice[aria-expanded='true'] .a-chevron { transform: rotate(90deg); color: var(--couleur); }
-
-.a-exercice-detail { margin: 0 0 10px; padding: 10px 12px; border-radius: 14px; background: var(--teinte); display: flex; flex-direction: column; gap: 6px; }
-.a-exercice-detail[hidden] { display: none; }
-.a-exercice-detail div { display: flex; justify-content: space-between; gap: 12px; font-size: 12.5px; }
-.a-exercice-detail dt { color: var(--texte-discret); white-space: nowrap; }
-.a-exercice-detail dd { margin: 0; text-align: right; color: var(--texte-secondaire); }
-.a-exercice-detail .prevu dd { color: var(--couleur); font-weight: 700; }
-
-/* ---------- 5. Les deux petites cartes ---------- */
-.deux-cartes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-
-.accueil .petite-carte {
-  border-radius: 26px;
-  padding: 16px;
-  display: flex;
-  flex-direction: column;
-  align-items: stretch;
-  justify-content: space-between;
-  gap: 10px;
-}
-
-.petite-titre { display: flex; justify-content: space-between; align-items: center; gap: 6px; font-size: 13px; color: var(--texte-discret); }
-.petite-titre svg { flex-shrink: 0; }
-.carte-poids .petite-titre svg { color: var(--texte); }
-.couleur-seance { color: var(--couleur); display: flex; }
-
-.pastille-derniere {
-  align-self: flex-start;
-  min-height: 28px;
-  padding: 4px 8px;
-  border-radius: 14px;
+.a-numero {
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+  border-radius: 18px;
   background: var(--teinte);
   color: var(--couleur);
-  font-size: 11.5px;
-  letter-spacing: -0.2px;
-  font-weight: 700;
   display: flex;
   align-items: center;
+  justify-content: center;
+  font-family: var(--police-titre);
+  font-size: 18px;
+  font-weight: 700;
 }
 
-.petite-bas { display: flex; flex-direction: column; gap: 1px; }
-.petite-bas .grand { font-family: var(--police-titre); font-size: 26px; font-weight: 700; line-height: 1; }
-.petite-bas .petit { font-size: 13px; color: var(--texte-secondaire); }
+.accueil .a-exercice[aria-expanded='true'] .a-numero { background: var(--couleur); color: var(--texte-sur-couleur); }
+.a-exercice-nom { flex: 1; min-width: 0; font-size: 17px; font-weight: 600; line-height: 1.25; }
+.a-series { flex-shrink: 0; font-family: var(--police-titre); font-size: 17px; font-weight: 700; color: var(--texte-secondaire); white-space: nowrap; }
+
+.a-exercice-detail { margin: 0 0 12px; padding: 12px 14px; border-radius: 16px; background: var(--teinte); display: flex; flex-direction: column; gap: 10px; }
+.a-exercice-detail[hidden] { display: none; }
+.a-exercice-detail dt { font-size: 15px; color: var(--texte-secondaire); }
+.a-exercice-detail dd { margin: 0; font-size: 18px; font-weight: 600; line-height: 1.3; }
+.a-exercice-detail .prevu dd { color: var(--couleur); font-weight: 700; }
 
 /* ---------- Animations ---------- */
 .accueil button,
@@ -303,29 +225,20 @@
 
 .accueil .a-jour:active,
 .accueil .a-rond:active,
-.accueil .petite-carte:active,
-.accueil .a-phrase:active { transform: scale(0.96); }
-
-.accueil .a-affiche:active .a-go { transform: scale(0.9); }
+.accueil .a-ligne:active,
+.accueil .a-seance:active { transform: scale(0.97); }
 
 /* Tout ce qui bouge est coupé si l'iPhone demande de réduire les animations. */
 @media (prefers-reduced-motion: no-preference) {
-  .a-entete { animation: a-descend 0.5s ease backwards; }
-  .a-bloc { animation: a-monte 0.6s ease backwards; }
-  .a-semaine { animation-delay: 0.06s; }
-  .place-phrase { animation-delay: 0.14s; }
-  .a-section { animation-delay: 0.22s; }
-  .deux-cartes { animation-delay: 0.3s; }
-  .a-anneau .rempli { animation: a-remplir 1.4s 0.25s ease-out backwards; }
-  .a-go { transition: transform 0.12s ease; }
+  .a-entete { animation: a-descend 0.45s ease backwards; }
+  .a-bloc { animation: a-monte 0.5s ease backwards; }
+  .a-seance { animation-delay: 0.08s; }
+  .carte-objectif { animation-delay: 0.14s; }
+  .a-semaine { animation-delay: 0.2s; }
   .a-go::after { animation: a-onde 2.2s ease-out infinite; }
-  .a-phrase.nouvelle .phrase { animation: a-monte 0.35s ease; }
   .a-exercice-detail { animation: a-monte 0.25s ease; }
-  .a-phrase svg { animation: a-flotte 5s ease-in-out infinite; }
 }
 
 @keyframes a-monte { from { opacity: 0; transform: translateY(14px); } }
 @keyframes a-descend { from { opacity: 0; transform: translateY(-12px); } }
-@keyframes a-remplir { from { stroke-dashoffset: var(--tour); } }
-@keyframes a-onde { 0% { opacity: 0.8; transform: scale(1); } 70%, 100% { opacity: 0; transform: scale(1.35); } }
-@keyframes a-flotte { 50% { transform: translateY(-5px); } }
+@keyframes a-onde { 0% { opacity: 0.6; transform: scale(1); } 70%, 100% { opacity: 0; transform: scale(1.3); } }

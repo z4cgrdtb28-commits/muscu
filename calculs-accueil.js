@@ -8,7 +8,6 @@ import { arrondir, formaterNombre, dateLocale, dateDepuisTexte } from './formats
 const numeroDuJour = (date) => Math.round(
   Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) / 86400000,
 );
-const jourSemaine = (date) => (date.getDay() + 6) % 7; // 0 = lundi
 
 // ---------- Phrase du jour ----------
 
@@ -62,37 +61,17 @@ export function bilanDuMois(date, seances) {
   const prefixe = dateLocale(new Date(annee, mois, 1)).slice(0, 7);
   const duMois = seances.filter((s) => s.date.startsWith(prefixe));
 
-  // Les semaines (lundi → dimanche) qui contiennent des jours prévus.
-  const semaines = new Map();
+  // Les jours d'entraînement prévus dans ce mois.
   const nombreJours = new Date(annee, mois + 1, 0).getDate();
-  const lundiDe = (d) => numeroDuJour(d) - jourSemaine(d);
   let prevues = 0;
   for (let jour = 1; jour <= nombreJours; jour += 1) {
-    const d = new Date(annee, mois, jour);
-    if (!PROGRAMME.some((s) => s.jour === d.getDay())) continue;
-    prevues += 1;
-    semaines.set(lundiDe(d), 0);
+    const jourSemaineJs = new Date(annee, mois, jour).getDay();
+    if (PROGRAMME.some((s) => s.jour === jourSemaineJs)) prevues += 1;
   }
-  duMois.forEach((s) => {
-    const lundi = lundiDe(dateDepuisTexte(s.date));
-    semaines.set(lundi, (semaines.get(lundi) ?? 0) + 1);
-  });
-
-  const lundiActuel = lundiDe(date);
-  const barres = [...semaines]
-    .sort((a, b) => a[0] - b[0])
-    .map(([lundi, faites]) => {
-      let etat = 'passee';
-      if (!estBilan && lundi === lundiActuel) etat = 'courante';
-      if (!estBilan && lundi > lundiActuel) etat = 'future';
-      return { faites, etat };
-    });
 
   let titre = 'Séances ce mois';
   if (estBilan) titre = /^[aeiouéè]/i.test(nomMois) ? `Bilan d’${nomMois}` : `Bilan de ${nomMois}`;
-  // "Ce mois", ou le nom du mois terminé quand on montre son bilan.
-  const nomCourt = estBilan ? `${nomMois.charAt(0).toUpperCase()}${nomMois.slice(1)}` : 'Ce mois';
-  return { titre, nomCourt, faites: duMois.length, prevues, barres };
+  return { titre, faites: duMois.length, prevues };
 }
 
 // ---------- Objectif du jour : le premier exercice de la séance ----------
@@ -137,12 +116,11 @@ export function objectifDuJour(modele, seances, reglages) {
 
 export function resumePoids(pesees) {
   const derniere = pesees.at(-1);
-  if (!derniere) return { valeur: '—', texte: 'Aucune pesée', courbe: [] };
+  if (!derniere) return { valeur: '—', texte: 'Aucune pesée' };
 
-  const courbe = pesees.slice(-6).map((p) => p.kg);
   const valeur = `${formaterNombre(derniere.kg)} kg`;
   const precedente = pesees.at(-2);
-  if (!precedente) return { valeur, texte: 'Premier poids', courbe };
+  if (!precedente) return { valeur, texte: 'Premier poids' };
 
   const ecart = arrondir(derniere.kg - precedente.kg);
   const avant = dateDepuisTexte(precedente.date);
@@ -153,5 +131,5 @@ export function resumePoids(pesees) {
     : `depuis le ${avant.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' }).replace(/^1 /, '1er ')}`;
   const signe = ecart > 0 ? '+' : '−';
   const texte = ecart === 0 ? `Stable ${depuis}` : `${signe}${formaterNombre(Math.abs(ecart))} kg ${depuis}`;
-  return { valeur, texte, courbe };
+  return { valeur, texte };
 }

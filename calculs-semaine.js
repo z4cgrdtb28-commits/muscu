@@ -2,7 +2,7 @@
 import { PROGRAMME } from './programme.js';
 import { proposer, dernierPassage } from './progression.js';
 import { palierPour } from './reglages.js';
-import { arrondir, formaterNombre, formaterDureeSeance, dateLocale } from './formats.js';
+import { formaterNombre, dateLocale } from './formats.js';
 
 const ajouterJours = (date, n) => new Date(date.getFullYear(), date.getMonth(), date.getDate() + n, 12);
 const lundiDe = (date) => ajouterJours(date, -((date.getDay() + 6) % 7));
@@ -46,43 +46,6 @@ export function serieEnCours(date, seances) {
   return total;
 }
 
-const poidsMaximum = (seances) => {
-  const maximums = new Map();
-  seances.forEach((seance) => seance.series.forEach(({ exercice, poids }) => {
-    maximums.set(exercice, Math.max(maximums.get(exercice) ?? 0, poids));
-  }));
-  return maximums;
-};
-
-export function formaterVolume(kilos) {
-  if (kilos < 1000) return `${Math.round(kilos)} kg`;
-  return `${formaterNombre(Math.round(kilos / 100) / 10)} t`;
-}
-
-// Temps, volume (kg × reps) et records battus cette semaine.
-export function chiffresDeLaSemaine(date, seances) {
-  const debut = dateLocale(lundiDe(date));
-  const fin = dateLocale(ajouterJours(lundiDe(date), 6));
-  const semaine = seances.filter((s) => s.date >= debut && s.date <= fin);
-  const avant = poidsMaximum(seances.filter((s) => s.date < debut));
-  const pendant = poidsMaximum(semaine);
-
-  const duree = semaine.reduce((somme, s) => somme + (s.fin - s.debut), 0);
-  const volume = semaine.reduce(
-    (somme, s) => somme + s.series.reduce((total, x) => total + x.poids * x.reps, 0), 0,
-  );
-  // Un record ne compte que si l'exercice avait déjà été fait avant.
-  const records = [...pendant].filter(([nom, poids]) => avant.has(nom) && poids > avant.get(nom)).length;
-
-  return {
-    seances: semaine.length,
-    objectif: PROGRAMME.length,
-    temps: semaine.length ? formaterDureeSeance(duree) : '0 min',
-    volume: formaterVolume(arrondir(volume)),
-    records,
-  };
-}
-
 // Pour chaque exercice : ce qui a été fait la dernière fois, et ce qui sera proposé.
 export function apercuExercices(modele, seances, reglages) {
   return modele.exercices.map((exercice) => {
@@ -94,7 +57,7 @@ export function apercuExercices(modele, seances, reglages) {
     if (derniere) {
       const memePoids = derniere.every((s) => s.poids === derniere[0].poids);
       avant = memePoids
-        ? `${charge(derniere[0].poids)} · ${derniere.map((s) => s.reps).join(', ')} reps`
+        ? `${charge(derniere[0].poids)} · ${derniere.map((s) => s.reps).join(', ')}`
         : derniere.map((s) => `${formaterNombre(s.poids)} kg × ${s.reps}`).join(' · ');
     }
 
@@ -104,7 +67,7 @@ export function apercuExercices(modele, seances, reglages) {
       reps: exercice.reps,
       materiel: exercice.materiel,
       derniere: avant,
-      prochaine: `${charge(proposition.poids)} · ${proposition.reps.join(', ')} reps`,
+      prochaine: `${charge(proposition.poids)} · ${proposition.reps.join(', ')}`,
     };
   });
 }
