@@ -692,6 +692,17 @@ html.hauteur-corrigee #app { bottom: auto; height: var(--hauteur-app); }
 .fin-bas { margin-top: auto; display: flex; flex-direction: column; gap: 10px; }
 .fin-bas p { font-size: 14px; color: var(--texte-discret); text-align: center; }
 
+.fin-sauvegarder {
+  min-height: 52px;
+  flex-shrink: 0;
+  border: 2px solid var(--accent);
+  border-radius: 16px;
+  background: var(--teinte);
+  color: var(--accent);
+  font-size: 16px;
+  font-weight: 700;
+}
+
 /* Écran Réglages */
 .reglages { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 

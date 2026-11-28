@@ -2,10 +2,12 @@
 import { PROGRAMME, prochaineSeance, trouverExercice } from './programme.js';
 import { recordsBattus } from './records.js';
 import { icone } from './icones.js';
-import { listerSeances } from './base-de-donnees.js';
+import { listerSeances, listerPesees, enregistrerReglages } from './base-de-donnees.js';
+import { lireReglages } from './reglages.js';
+import { creerFichierSauvegarde, partagerOuTelecharger } from './sauvegarde.js';
 import { dernierPassage, comparer } from './progression.js';
 import {
-  formaterDureeSeance, formaterDateLongue, formaterNombre, arrondir, echapper,
+  formaterDureeSeance, formaterDateLongue, formaterNombre, arrondir, echapper, dateLocale,
 } from './formats.js';
 
 const TROPHEE = 'M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM7 6H4v2a3 3 0 0 0 3 3M17 6h3v2a3 3 0 0 1-3 3';
@@ -24,7 +26,7 @@ function blocRecords(records) {
 }
 
 export async function afficherFin(ecran, id, estActuel) {
-  const historique = await listerSeances();
+  const [historique, pesees, reglages] = await Promise.all([listerSeances(), listerPesees(), lireReglages()]);
   if (!estActuel()) return null;
   const seance = historique.find((s) => s.id === id);
   if (!seance) {
@@ -69,10 +71,35 @@ export async function afficherFin(ecran, id, estActuel) {
         </section>`}
 
         <div class="fin-bas">
+          <button type="button" class="fin-sauvegarder">Sauvegarder mes données</button>
+          <p class="fin-etat" role="status">Range le fichier dans iCloud Drive : tu pourras tout restaurer.</p>
           <p>Prochaine séance : <strong style="color: var(--accent)">${suivante.quand} · ${suivante.seance.nom}</strong></p>
           <a class="bouton-suivant" href="#accueil">Retour à l’accueil</a>
         </div>
       </div>
     </div>`;
+
+  const bouton = ecran.querySelector('.fin-sauvegarder');
+  const etat = ecran.querySelector('.fin-etat');
+
+  async function sauvegarder() {
+    const maintenant = new Date();
+    // Fabriqué tout de suite : l'iPhone n'ouvre le menu de partage que juste après l'appui.
+    const fichier = creerFichierSauvegarde({ seances: historique, pesees, reglages }, maintenant);
+    if (await partagerOuTelecharger(fichier) === 'annule') {
+      etat.textContent = 'Sauvegarde annulée. Touche le bouton pour réessayer.';
+      return;
+    }
+    reglages.derniereSauvegarde = dateLocale(maintenant);
+    await enregistrerReglages(reglages);
+    etat.textContent = 'Sauvegarde créée. Vérifie qu’elle est bien rangée dans Fichiers.';
+  }
+
+  bouton.addEventListener('click', () => {
+    sauvegarder().catch((erreur) => {
+      console.error(erreur);
+      etat.textContent = 'La sauvegarde n’a pas marché. Réessaie.';
+    });
+  });
   return null;
 }

@@ -141,7 +141,7 @@ export async function afficherAccueil(ecran, parametre, estActuel) {
     </div>`;
 
   const racine = ecran.firstElementChild;
-  installerPesee(racine.querySelector('.a-place-pesee'), { seances, pesees, reglages });
+  installerPesee(racine.querySelector('.a-place-pesee'), { pesees, reglages });
   const arreterCompte = animerCompte(racine.querySelector('[data-compte]'));
 
   racine.addEventListener('click', (evenement) => {

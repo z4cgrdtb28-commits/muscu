@@ -135,7 +135,7 @@ export async function afficherReglages(ecran, parametre, estActuel) {
         <p>Sur ce téléphone : ${resumer(seances, pesees)}.${exemples ? ' <strong>Des données d’exemple sont présentes.</strong>' : ''}</p>
         <p class="texte-sauvegarde">${sauvegarde}</p>
         <button type="button" class="choix principal" data-action="exporter">Exporter mes données</button>
-        <label class="choix bouton-fichier">Importer
+        <label class="choix bouton-fichier">Restaurer une sauvegarde
           <input id="fichier-import" type="file" accept=".json,application/json">
         </label>
         <button type="button" class="choix" data-action="effacer" ${vide ? 'disabled' : ''}>Effacer mes séances et pesées</button>
@@ -164,7 +164,7 @@ export async function afficherReglages(ecran, parametre, estActuel) {
         ${carteCycle()}
         ${cartePaliers()}
         ${carteDonnees()}
-        <p class="carte-mesures">Affichage (version 14) : ${mesuresAffichage()}</p>
+        <p class="carte-mesures">Affichage (version 17) : ${mesuresAffichage()}</p>
       </div>`;
     trouver('.reglages-corps').scrollTop = defilement;
     racine.querySelectorAll('details').forEach((liste) => {

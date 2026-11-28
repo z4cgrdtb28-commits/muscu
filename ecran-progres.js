@@ -1,5 +1,7 @@
 // L'ÉCRAN PROGRÈS : courbes, poids du corps, à surveiller, muscles.
 import { listerSeances, listerPesees } from './base-de-donnees.js';
+import { lireReglages } from './reglages.js';
+import { installerRappelExport } from './pesee.js';
 import {
   EXERCICES_SUIVIS, ZONE_IDEALE, lundisAffiches, courbeExercice, progressionMuscles,
   aSurveiller, resumeCorps,
@@ -171,7 +173,7 @@ function carteMuscles({ muscles, manquePoidsDuCorps }, choisi, lundis) {
 // ---------- L'écran ----------
 
 export async function afficherProgres(ecran, parametre, estActuel) {
-  const [seances, pesees] = await Promise.all([listerSeances(), listerPesees()]);
+  const [seances, pesees, reglages] = await Promise.all([listerSeances(), listerPesees(), lireReglages()]);
   if (!estActuel()) return null;
 
   const aujourdhui = new Date();
@@ -194,9 +196,11 @@ export async function afficherProgres(ecran, parametre, estActuel) {
       ${cartePoids(resumeCorps(pesees))}
       ${carteSurveiller(aSurveiller(seances, aujourdhui))}
       <div data-place="muscles">${carteMuscles(muscles, muscle, lundis)}</div>
+      <div data-place="rappel"></div>
     </div>`;
 
   const racine = ecran.firstElementChild;
+  installerRappelExport(racine.querySelector('[data-place="rappel"]'), { seances, pesees, reglages });
   racine.addEventListener('click', (evenement) => {
     // On ne redessine que la carte touchée : le reste ne bouge pas.
     const boutonExercice = evenement.target.closest('[data-exercice]');

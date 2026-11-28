@@ -2,6 +2,9 @@
 
 .progres { display: flex; flex-direction: column; gap: 14px; }
 .progres > * { flex-shrink: 0; }
+/* Le rappel d'export (même carte que la pesée) */
+.progres > [data-place='rappel']:empty { display: none; }
+.progres .a-pesee { margin-top: 0; }
 .progres button { font-family: inherit; }
 .progres h2, .progres p, .progres ul { margin: 0; }
 

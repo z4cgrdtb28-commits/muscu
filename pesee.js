@@ -1,4 +1,4 @@
-// LA CARTE DE PESÉE DE L'ACCUEIL, puis le rappel d'export.
+// LA CARTE DE PESÉE (Accueil) ET LE RAPPEL D'EXPORT (Progrès).
 // Elle apparaît à partir du 1er du mois, jusqu'à ce que le poids soit saisi.
 import { enregistrerPesee, enregistrerReglages } from './base-de-donnees.js';
 import { creerFichierSauvegarde, partagerOuTelecharger } from './sauvegarde.js';
@@ -13,17 +13,15 @@ export function etatPesee(date, pesees, reglages) {
   return null;
 }
 
-const rappelExport = '<p>Pense à sauvegarder tes données.</p><button type="button" class="a-exporter" data-pesee="exporter">Exporter mes données</button>';
 
-// Remplit "place" et s'occupe des appuis. "donnees" contient les séances,
-// les pesées et les réglages affichés.
-export function installerPesee(place, donnees) {
-  const { seances, pesees, reglages } = donnees;
+const dessinerCarte = (place, titre, contenu) => {
+  place.innerHTML = `<section class="a-pesee a-entre" aria-label="${titre}">${contenu}</section>`;
+};
+
+// Sur l'Accueil : la saisie du poids. "pesees" est la liste affichée.
+export function installerPesee(place, { pesees, reglages }) {
   let kg = pesees.at(-1)?.kg ?? 70;
-
-  const carte = (contenu) => {
-    place.innerHTML = `<section class="a-pesee a-entre" aria-label="Pesée du mois">${contenu}</section>`;
-  };
+  const carte = (contenu) => dessinerCarte(place, 'Pesée du mois', contenu);
 
   function montrerSaisie() {
     carte(`
@@ -35,15 +33,6 @@ export function installerPesee(place, donnees) {
         <button type="button" class="a-ok" data-pesee="ok">OK</button>
       </div>
       <p class="a-pesee-message" role="alert"></p>`);
-  }
-
-  function afficher(confirmation = '') {
-    const etat = etatPesee(new Date(), pesees, reglages);
-    if (etat === 'saisie') montrerSaisie();
-    else if (etat === 'rappel') {
-      carte(`${confirmation}${rappelExport}<p class="a-pesee-message" role="alert"></p>`);
-    } else if (confirmation) carte(confirmation);
-    else place.innerHTML = '';
   }
 
   const message = (texte) => {
@@ -59,17 +48,7 @@ export function installerPesee(place, donnees) {
     const pesee = { date: dateLocale(new Date()), kg };
     await enregistrerPesee(pesee);
     pesees.push(pesee);
-    afficher(`<p role="status"><strong>${formaterNombre(kg)} kg enregistré.</strong> Prochaine pesée le 1er du mois prochain.</p>`);
-  }
-
-  async function exporter() {
-    const maintenant = new Date();
-    // Fabriqué tout de suite : l'iPhone n'ouvre le menu de partage que juste après l'appui.
-    const fichier = creerFichierSauvegarde({ seances, pesees, reglages }, maintenant);
-    if (await partagerOuTelecharger(fichier) === 'annule') return;
-    reglages.derniereSauvegarde = dateLocale(maintenant);
-    await enregistrerReglages(reglages);
-    carte('<p role="status"><strong>Sauvegarde créée.</strong> Vérifie qu’elle est bien rangée dans Fichiers.</p>');
+    carte(`<p role="status"><strong>${formaterNombre(kg)} kg enregistré.</strong> Prochaine pesée le 1er du mois prochain.</p>`);
   }
 
   const echec = (erreur) => {
@@ -90,7 +69,6 @@ export function installerPesee(place, donnees) {
       bouton.disabled = true;
       valider().catch(echec).finally(() => { bouton.disabled = false; });
     }
-    if (action === 'exporter') exporter().catch(echec);
   });
 
   place.addEventListener('input', (evenement) => {
@@ -112,5 +90,31 @@ export function installerPesee(place, donnees) {
     if (evenement.key === 'Enter' && evenement.target.tagName === 'INPUT') evenement.target.blur();
   });
 
-  afficher();
+  if (etatPesee(new Date(), pesees, reglages) === 'saisie') montrerSaisie();
+}
+
+// Sur l'écran Progrès : le rappel d'export, une fois la pesée du mois faite.
+export function installerRappelExport(place, { seances, pesees, reglages }) {
+  if (etatPesee(new Date(), pesees, reglages) !== 'rappel') return;
+  const carte = (contenu) => dessinerCarte(place, 'Sauvegarde', contenu);
+
+  async function exporter() {
+    const maintenant = new Date();
+    // Fabriqué tout de suite : l'iPhone n'ouvre le menu de partage que juste après l'appui.
+    const fichier = creerFichierSauvegarde({ seances, pesees, reglages }, maintenant);
+    if (await partagerOuTelecharger(fichier) === 'annule') return;
+    reglages.derniereSauvegarde = dateLocale(maintenant);
+    await enregistrerReglages(reglages);
+    carte('<p role="status"><strong>Sauvegarde créée.</strong> Vérifie qu’elle est bien rangée dans Fichiers.</p>');
+  }
+
+  carte('<p>Pense à sauvegarder tes données.</p><button type="button" class="a-exporter" data-pesee="exporter">Exporter mes données</button><p class="a-pesee-message" role="alert"></p>');
+  place.addEventListener('click', (evenement) => {
+    if (!evenement.target.closest('[data-pesee="exporter"]')) return;
+    exporter().catch((erreur) => {
+      console.error(erreur);
+      const zone = place.querySelector('.a-pesee-message');
+      if (zone) zone.textContent = 'Ça n’a pas marché. Réessaie.';
+    });
+  });
 }
