@@ -41,6 +41,12 @@ export async function lireReglages() {
 export const palierPour = (exercice, reglages) =>
   reglages?.paliers?.[exercice.nom] ?? PALIERS[exercice.materiel];
 
+// Sommes-nous en semaine légère (la 7e du cycle) ?
+export function estSemaineLegere(reglages, seances, date) {
+  const debut = reglages?.debutCycle ?? seances[0]?.date;
+  return Boolean(debut) && semaineDuCycle(debut, date) === DUREE_CYCLE;
+}
+
 // Numéro de la semaine du cycle (1 à 7), en semaines du lundi au dimanche.
 // Un cycle qui commence un samedi ou un dimanche démarre le lundi suivant.
 export function semaineDuCycle(debut, date) {

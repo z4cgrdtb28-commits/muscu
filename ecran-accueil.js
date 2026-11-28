@@ -1,7 +1,8 @@
 // L'ÉCRAN D'ACCUEIL, d'après la maquette "muscu-design".
 // De haut en bas : bonjour, objectif du jour, phrase du jour, séance.
 import { ICONE_PERSONNE, icone } from './icones.js';
-import { listerSeances, lireSeanceEnCours } from './base-de-donnees.js';
+import { listerSeances, listerPesees, lireSeanceEnCours } from './base-de-donnees.js';
+import { installerPesee } from './pesee.js';
 import { lireReglages } from './reglages.js';
 import { demarrerSeance } from './demarrer-seance.js';
 import { indexPhrase, seanceAAfficher, dureeEstimee, objectifDuJour } from './calculs-accueil.js';
@@ -120,8 +121,8 @@ function animerCompte(element) {
 // ---------- L'écran ----------
 
 export async function afficherAccueil(ecran, parametre, estActuel) {
-  const [reglages, seances, enCours] = await Promise.all([
-    lireReglages(), listerSeances(), lireSeanceEnCours(),
+  const [reglages, seances, pesees, enCours] = await Promise.all([
+    lireReglages(), listerSeances(), listerPesees(), lireSeanceEnCours(),
   ]);
   if (!estActuel()) return null;
 
@@ -133,12 +134,14 @@ export async function afficherAccueil(ecran, parametre, estActuel) {
     <div class="accueil">
       ${entete(reglages, maintenant)}
       <p class="message" role="alert"></p>
+      <div class="a-place-pesee"></div>
       ${carteObjectif(objectifDuJour(modele, seances, reglages))}
       ${blocPhrase(PHRASES[indexPhrase(maintenant, PHRASES.length)])}
       ${blocSeance(aAfficher, dureeEstimee(modele, seances))}
     </div>`;
 
   const racine = ecran.firstElementChild;
+  installerPesee(racine.querySelector('.a-place-pesee'), { seances, pesees, reglages });
   const arreterCompte = animerCompte(racine.querySelector('[data-compte]'));
 
   racine.addEventListener('click', (evenement) => {

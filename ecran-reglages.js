@@ -1,5 +1,5 @@
 // L'ÉCRAN RÉGLAGES (ouvert avec le rond de l'Accueil).
-import { PROGRAMME } from './programme.js';
+import { PROGRAMME, trouverExercice } from './programme.js';
 import { icone } from './icones.js';
 import {
   listerSeances, listerPesees, lireSeanceEnCours, enregistrerPesee, enregistrerReglages,
@@ -53,10 +53,7 @@ export async function afficherReglages(ecran, parametre, estActuel) {
     const derniere = pesees.at(-1);
     let explication = 'Aucun poids enregistré pour l’instant.';
     if (derniere) explication = `Dernier poids : ${formaterNombre(derniere.kg)} kg, ${jour(derniere.date)}.`;
-    // Avec plusieurs pesées, les suivantes viendront de la carte du 1er du mois.
-    if (pesees.length > 1) {
-      return `<section class="carte"><h2>Poids du corps</h2><p>${explication}</p></section>`;
-    }
+    // Les nouvelles pesées se font sur l'Accueil. Ici, on corrige la dernière.
     return `
       <section class="carte">
         <h2>Poids du corps</h2>
@@ -66,7 +63,7 @@ export async function afficherReglages(ecran, parametre, estActuel) {
           <label class="nombre-saisi"><input id="poids-corps" type="text" inputmode="decimal" enterkeyhint="done" autocomplete="off" maxlength="5" placeholder="—" aria-label="Poids du corps en kg" value="${poidsSaisi === null ? '' : formaterNombre(poidsSaisi)}"> kg</label>
           <button type="button" class="rond" data-action="corps" data-sens="1" aria-label="Plus 0,5 kg">+</button>
         </div>
-        <button type="button" class="choix" data-action="enregistrer-poids">${derniere ? 'Corriger ce poids' : 'Enregistrer ce poids'}</button>
+        <button type="button" class="choix" data-action="enregistrer-poids">${derniere ? 'Corriger le dernier poids' : 'Enregistrer ce poids'}</button>
         <p class="retour-poids" role="status"></p>
       </section>`;
   }
@@ -75,7 +72,7 @@ export async function afficherReglages(ecran, parametre, estActuel) {
     const debut = reglages.debutCycle ?? seances[0]?.date;
     if (!debut) return 'Le cycle commencera à ta première séance.';
     const origine = reglages.debutCycle ? 'Date choisie' : 'Date de ta première séance';
-    return `${origine} : ${jour(debut)}. Cette semaine : semaine ${semaineDuCycle(debut, new Date())} sur ${DUREE_CYCLE}.`;
+    return `${origine} : ${jour(debut)}. Cette semaine : semaine ${semaineDuCycle(debut, new Date())} sur ${DUREE_CYCLE}${semaineDuCycle(debut, new Date()) === DUREE_CYCLE ? ' (légère)' : ''}.`;
   }
 
   function carteCycle() {
@@ -98,13 +95,21 @@ export async function afficherReglages(ecran, parametre, estActuel) {
   }
 
   function cartePaliers() {
-    const lignes = (seance) => seance.exercices.map((exercice) => `
+    const ligne = (exercice) => `
       <li class="reglage-ligne">
         <span class="reglage-nom">${exercice.nom}</span>
         <button type="button" class="rond" data-action="palier" data-sens="-1" data-nom="${exercice.nom}" aria-label="Diminuer le palier : ${exercice.nom}">−</button>
         <span class="valeur" data-palier="${exercice.nom}">${formaterNombre(palierPour(exercice, reglages))} kg</span>
         <button type="button" class="rond" data-action="palier" data-sens="1" data-nom="${exercice.nom}" aria-label="Augmenter le palier : ${exercice.nom}">+</button>
-      </li>`).join('');
+      </li>`;
+    // Les exercices de la séance, puis leurs remplacements (chacun une fois).
+    const lignes = (seance) => {
+      const prevus = seance.exercices.map((e) => e.nom);
+      const autres = [...new Map(seance.exercices.flatMap((e) => e.remplacements)
+        .filter((r) => !prevus.includes(r.nom))
+        .map((r) => [r.nom, r])).values()];
+      return `${seance.exercices.map(ligne).join('')}<li class="reglage-groupe">Remplacements</li>${autres.map(ligne).join('')}`;
+    };
 
     return `
       <section class="carte">
@@ -159,7 +164,7 @@ export async function afficherReglages(ecran, parametre, estActuel) {
         ${carteCycle()}
         ${cartePaliers()}
         ${carteDonnees()}
-        <p class="carte-mesures">Affichage (version 13) : ${mesuresAffichage()}</p>
+        <p class="carte-mesures">Affichage (version 14) : ${mesuresAffichage()}</p>
       </div>`;
     trouver('.reglages-corps').scrollTop = defilement;
     racine.querySelectorAll('details').forEach((liste) => {
@@ -274,7 +279,7 @@ export async function afficherReglages(ecran, parametre, estActuel) {
       sauverReglages();
     }
     if (action === 'palier') {
-      const exercice = PROGRAMME.flatMap((s) => s.exercices).find((e) => e.nom === nom);
+      const exercice = trouverExercice(nom);
       const valeur = arrondir(Math.min(20, Math.max(0.5, palierPour(exercice, reglages) + sens * 0.5)));
       reglages.paliers[nom] = valeur;
       racine.querySelectorAll('[data-palier]').forEach((element) => {

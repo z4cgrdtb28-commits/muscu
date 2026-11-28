@@ -855,6 +855,70 @@ html.hauteur-corrigee #app { bottom: auto; height: var(--hauteur-app); }
 .bouton-lancer, .bouton-suivant { font-family: var(--police-titre); font-size: 20px; }
 .choix.principal { border-color: var(--accent); background: var(--accent); }
 
+/* ---------- Machine prise, records, semaine légère ---------- */
+.seance-nom { display: flex; flex-direction: column; align-items: center; line-height: 1.15; }
+.seance-nom small { font-family: 'Inter', system-ui, sans-serif; font-size: 12px; font-weight: 700; text-transform: none; letter-spacing: 0; }
+
+.machine-prise {
+  align-self: flex-start;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid #3A3D4A;
+  border-radius: 22px;
+  background: transparent;
+  color: var(--texte-secondaire);
+  font-size: 14px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.machine-prise[hidden], .record[hidden] { display: none; }
+
+.record {
+  background: var(--accent);
+  color: var(--texte-sur-couleur);
+  border-radius: 14px;
+  padding: 10px 14px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+}
+
+.record strong { font-size: 15px; }
+.record span { margin-left: auto; font-size: 13px; font-weight: 600; }
+
+/* La liste des remplacements */
+.feuille { max-height: 88%; overflow-y: auto; }
+
+.choix.alternative {
+  min-height: 66px;
+  padding: 10px 12px;
+  border-radius: 16px;
+  border-color: var(--bouton);
+  background: #0E1013;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-align: left;
+}
+
+.choix.alternative > span:last-child { display: flex; flex-direction: column; gap: 2px; }
+.choix.alternative strong { font-size: 15px; font-weight: 600; }
+.choix.alternative small { font-size: 12px; font-weight: 400; color: var(--texte-discret); }
+
+.fin-records { display: flex; flex-direction: column; gap: 8px; }
+.fin-records h2 { font-size: 12px; font-weight: 700; letter-spacing: 1.2px; color: var(--texte-discret); }
+.fin-records > div { background: var(--teinte); border: 1px solid var(--accent); border-radius: 18px; padding: 14px 16px; display: flex; align-items: center; gap: 14px; color: var(--accent); }
+.fin-records svg { flex-shrink: 0; }
+.fin-records p { display: flex; flex-direction: column; gap: 2px; color: var(--texte); }
+.fin-records strong { font-size: 16px; }
+.fin-records span { font-size: 13px; color: var(--texte-secondaire); }
+.fin-legere { font-size: 15px; line-height: 1.45; text-align: center; color: var(--texte-secondaire); }
+.reglage-groupe { padding-top: 6px; font-size: 13px; font-weight: 700; color: var(--texte-discret); }
+
 /* ---------- Passage d'un écran à l'autre ---------- */
 @media (prefers-reduced-motion: no-preference) {
   /* Téléphones récents : l'ancien et le nouvel écran bougent ensemble. */

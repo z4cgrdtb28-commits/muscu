@@ -1,13 +1,20 @@
 // L'ÉCRAN "SÉANCE EN COURS".
 import { PROGRAMME, PALIERS, REPOS, formaterDuree } from './programme.js';
 import { MATERIELS, ILLUSTRATIONS, icone } from './icones.js';
-import { enregistrerSeanceEnCours, lireSeanceEnCours, supprimerSeanceEnCours, terminerSeance } from './base-de-donnees.js';
+import {
+  enregistrerSeanceEnCours, lireSeanceEnCours, supprimerSeanceEnCours, terminerSeance, listerSeances,
+} from './base-de-donnees.js';
+import { lireReglages } from './reglages.js';
+import { maximums, recordEnCours } from './records.js';
+import { choixDeRemplacement, seriesRestantes, remplacer } from './remplacement.js';
 import { nombreValidees, nombreRestantes, versSeanceTerminee } from './seance.js';
 import { formaterNombre, lireNombre, arrondir } from './formats.js';
 import { demander } from './feuille.js';
 
 const COCHE = 'M20 6L9 17l-5-5';
 const CROIX = 'M6 6l12 12M18 6L6 18';
+const ECHANGE = 'M4 7h13l-3-3M20 17H7l3 3';
+const TROPHEE = 'M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM7 6H4v2a3 3 0 0 0 3 3M17 6h3v2a3 3 0 0 1-3 3';
 
 export async function afficherSeance(ecran, parametre, estActuel) {
   const seance = await lireSeanceEnCours();
@@ -17,6 +24,9 @@ export async function afficherSeance(ecran, parametre, estActuel) {
     return null;
   }
 
+  const [historique, reglages] = await Promise.all([listerSeances(), lireReglages()]);
+  if (!estActuel()) return null;
+  const records = maximums(historique); // les records à battre
   const modele = PROGRAMME.find((s) => s.id === seance.type);
   let finie = false; // après la fin ou l'abandon, on n'enregistre plus rien
 
@@ -52,7 +62,7 @@ export async function afficherSeance(ecran, parametre, estActuel) {
       <header class="seance-entete">
         <div class="seance-ligne">
           <button type="button" class="bouton-quitter" data-action="quitter" aria-label="Quitter la séance">${icone(CROIX, 22, 2.4)}</button>
-          <span class="seance-nom">${modele.nom}</span>
+          <span class="seance-nom">${modele.nom}${seance.legere ? '<small>Semaine légère</small>' : ''}</span>
           <span class="seance-compteur">${seance.index + 1} / ${total}</span>
         </div>
         <div class="avancement" style="grid-template-columns: repeat(${total}, minmax(0, 1fr))">
@@ -69,8 +79,15 @@ export async function afficherSeance(ecran, parametre, estActuel) {
           <div class="fiche-texte">
             <h1>${exercice.nom}</h1>
             <span>${exercice.sets.length} × ${exercice.reps} reps</span>
+            ${choixDeRemplacement(exercice).choix.length ? `<button type="button" class="machine-prise" data-action="remplacer">${icone(ECHANGE, 16, 2.2)}Machine prise ?</button>` : ''}
           </div>
         </section>
+
+        <div class="record" role="status" hidden>
+          ${icone(TROPHEE, 20, 2.2)}
+          <strong></strong>
+          <span></span>
+        </div>
 
         <section class="bloc-poids" aria-label="Poids">
           <button type="button" data-action="poids" data-sens="-1" aria-label="Moins ${palier} kg">−</button>
@@ -82,6 +99,7 @@ export async function afficherSeance(ecran, parametre, estActuel) {
               <span>kg</span>
             </span>
             ${exercice.materiel === 'corps' ? '<small>lest ajouté</small>' : ''}
+            ${exercice.assistance ? '<small>kg d’aide</small>' : ''}
           </label>
           <button type="button" data-action="poids" data-sens="1" aria-label="Plus ${palier} kg">+</button>
         </section>
@@ -124,8 +142,21 @@ export async function afficherSeance(ecran, parametre, estActuel) {
     if (champ.id === 'saisie-poids') champ.parentElement.dataset.texte = champ.value || '0';
   }
 
+  function majRecord() {
+    const bandeau = trouver('.record');
+    const record = recordEnCours(seance, exerciceAffiche().nom, records);
+    bandeau.hidden = !record;
+    if (!record) return;
+    bandeau.querySelector('strong').textContent = `Nouveau record : ${formaterNombre(record.poids)} kg`;
+    bandeau.querySelector('span').textContent = `avant ${formaterNombre(record.ancien)} kg`;
+  }
+
   function majValeurs() {
     const exercice = exerciceAffiche();
+    majRecord();
+    // Plus de série à faire : plus rien à remplacer.
+    const bouton = trouver('.machine-prise');
+    if (bouton) bouton.hidden = seriesRestantes(exercice) === 0;
     ecrire(trouver('#saisie-poids'), formaterNombre(exercice.poids));
     exercice.sets.forEach((set, i) => {
       const ligne = trouver(`[data-serie="${i}"]`);
@@ -254,6 +285,29 @@ export async function afficherSeance(ecran, parametre, estActuel) {
     if (reponse === 'abandonner') await abandonner();
   }
 
+  async function proposerRemplacement() {
+    const index = seance.index;
+    const exercice = exerciceAffiche();
+    const { muscles, choix } = choixDeRemplacement(exercice);
+    const reponse = await demander({
+      titre: 'Remplacer par',
+      texte: `Même muscle travaillé : ${muscles}`,
+      choix: [
+        ...choix.map((c) => ({
+          valeur: c.nom,
+          genre: 'alternative',
+          libelle: `<span class="tuile">${icone(MATERIELS[c.materiel].trace, 24, 1.8)}</span><span><strong>${c.nom}</strong><small>${MATERIELS[c.materiel].nom}${c.prevu ? ' · prévu au programme' : ''}</small></span>`,
+        })),
+        { libelle: 'Annuler', valeur: null, genre: 'lien' },
+      ],
+    });
+    const choisi = choix.find((c) => c.nom === reponse);
+    if (!choisi || finie) return;
+    remplacer(seance, index, choisi, historique, reglages);
+    sauver();
+    dessiner();
+  }
+
   async function suivant() {
     if (seance.index < seance.exercices.length - 1) {
       allerA(seance.index + 1);
@@ -287,6 +341,7 @@ export async function afficherSeance(ecran, parametre, estActuel) {
     const exercice = exerciceAffiche();
 
     if (action === 'quitter') { quitter(); return; }
+    if (action === 'remplacer') { proposerRemplacement(); return; }
     if (action === 'aller') { allerA(index); return; }
     if (action === 'suivant') { suivant(); return; }
 

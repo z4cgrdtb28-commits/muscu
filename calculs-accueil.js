@@ -1,7 +1,8 @@
 // LES CALCULS DE L'ACCUEIL. Rien ici ne touche à l'écran.
 import { PROGRAMME, prochaineSeance } from './programme.js';
-import { proposer, dernierPassage, poidsPrincipal } from './progression.js';
-import { palierPour } from './reglages.js';
+import { dernierPassage, poidsPrincipal } from './progression.js';
+import { preparerExercice } from './seance.js';
+import { estSemaineLegere } from './reglages.js';
 import { arrondir, formaterNombre, dateLocale } from './formats.js';
 
 // Numéro du jour, sans se faire piéger par le changement d'heure.
@@ -50,10 +51,12 @@ export function dureeEstimee(modele, seances) {
 // ---------- Objectif du jour : le premier exercice de la séance ----------
 // Renvoie : le nom, le nombre visé, son unité, et la dernière fois.
 
-export function objectifDuJour(modele, seances, reglages) {
+export function objectifDuJour(modele, seances, reglages, date = new Date()) {
   const exercice = modele.exercices[0];
   const derniere = dernierPassage(seances, exercice.nom);
-  const proposition = proposer(exercice, derniere, palierPour(exercice, reglages));
+  // Le même calcul que la séance (semaine légère comprise).
+  const pret = preparerExercice(exercice, exercice, seances, reglages, estSemaineLegere(reglages, seances, date));
+  const proposition = { poids: pret.poids, reps: pret.sets.map((s) => s.reps) };
   const auPoidsDuCorps = exercice.materiel === 'corps';
   const repsVisees = Math.min(...proposition.reps);
   const nom = exercice.nom;
@@ -66,8 +69,8 @@ export function objectifDuJour(modele, seances, reglages) {
   }
 
   const ancienPoids = poidsPrincipal(derniere);
-  // La charge augmente : c'est elle, l'objectif.
-  if (arrondir(proposition.poids - ancienPoids) > 0) {
+  // La charge change (hausse, ou semaine légère) : c'est elle, l'objectif.
+  if (arrondir(proposition.poids - ancienPoids) !== 0) {
     return {
       nom: auPoidsDuCorps ? `${nom} · lest` : nom,
       valeur: proposition.poids,

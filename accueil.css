@@ -63,6 +63,44 @@
   font-weight: 700;
 }
 
+/* ---------- Pesée du mois, puis rappel d'export ---------- */
+.a-pesee {
+  margin-top: 16px;
+  padding: 16px;
+  background: var(--carte);
+  border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent);
+  border-radius: 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.a-pesee p { font-size: 15px; line-height: 1.45; color: var(--texte-secondaire); }
+.a-pesee p strong { color: var(--texte); }
+.a-pesee .a-pesee-message:empty { display: none; }
+.a-pesee-titre { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+.a-pesee-titre h2 { margin: 0; font-family: var(--police-titre); font-size: 20px; text-transform: uppercase; }
+.a-pesee-titre span { font-size: 13px; color: var(--texte-discret); }
+.a-pesee-saisie { display: flex; align-items: center; gap: 8px; }
+
+.a-pesee-saisie button {
+  width: 46px;
+  height: 46px;
+  flex-shrink: 0;
+  padding: 0;
+  border: none;
+  border-radius: 23px;
+  background: var(--bouton);
+  color: var(--texte);
+  font-size: 21px;
+}
+
+.a-pesee-saisie .a-ok { width: 60px; background: var(--accent); color: var(--texte-sur-couleur); font-size: 15px; font-weight: 700; }
+.a-pesee-saisie label { flex: 1; min-width: 0; display: flex; justify-content: center; align-items: baseline; gap: 4px; font-family: var(--police-titre); font-weight: 700; }
+.a-pesee-saisie input { width: 82px; height: 46px; padding: 0; border: none; border-radius: 10px; background: var(--fond); color: var(--texte); font: inherit; font-size: 28px; text-align: center; }
+.a-pesee-saisie input:focus { outline: 2px solid var(--accent); }
+.a-exporter { min-height: 48px; border: none; border-radius: 24px; background: var(--accent); color: var(--texte-sur-couleur); font-family: inherit; font-size: 15px; font-weight: 700; }
+
 /* ---------- Objectif du jour ---------- */
 .a-objectif {
   position: relative;
