@@ -2,15 +2,14 @@
 import { PROGRAMME, trouverExercice } from './programme.js';
 import { icone } from './icones.js';
 import {
-  listerSeances, lireSeanceEnCours, modifierSeance, supprimerSeance,
+  listerSeances, modifierSeance, supprimerSeance,
 } from './base-de-donnees.js';
 import { lireReglages, palierPour } from './reglages.js';
-import { demarrerSeance } from './demarrer-seance.js';
 import {
   calendrierDuMois, jourParDefaut, exercicesDeLaSeance, appliquerCorrection,
 } from './calculs-historique.js';
 import {
-  arrondir, formaterNombre, lireNombre, formaterDureeSeance, formaterDateLongue,
+  arrondir, formaterNombre, lireNombre, formaterDateLongue,
   dateDepuisTexte, echapper,
 } from './formats.js';
 import { demander } from './feuille.js';
@@ -26,7 +25,6 @@ const numeroDuMois = (annee, mois) => annee * 12 + mois;
 
 export async function afficherHistorique(ecran, parametre, estActuel) {
   let seances;
-  let enCours;
   let reglages;
   const maintenant = new Date();
   let annee = maintenant.getFullYear();
@@ -40,9 +38,7 @@ export async function afficherHistorique(ecran, parametre, estActuel) {
   const calendrier = () => calendrierDuMois(annee, mois, seances, new Date());
 
   async function charger() {
-    [seances, enCours, reglages] = await Promise.all([
-      listerSeances(), lireSeanceEnCours(), lireReglages(),
-    ]);
+    [seances, reglages] = await Promise.all([listerSeances(), lireReglages()]);
   }
 
   function signaler(erreur) {
@@ -52,7 +48,10 @@ export async function afficherHistorique(ecran, parametre, estActuel) {
 
   // ---------- Le calendrier ----------
 
+  // Seuls les jours avec une séance faite se touchent.
+  // Les jours de repos du programme (mercredi, samedi, dimanche) sont grisés.
   function caseDuJour(jour) {
+    const faite = jour.etat === 'faite';
     const types = [...new Set(jour.faites.map((s) => s.type))];
     let style = '';
     if (types.length === 1) style = `--jour: ${modeleDe(types[0]).couleur}`;
@@ -60,14 +59,16 @@ export async function afficherHistorique(ecran, parametre, estActuel) {
     if (types.length > 1) {
       style = `--jour: linear-gradient(135deg, ${modeleDe(types[0]).couleur} 50%, ${modeleDe(types[1]).couleur} 50%)`;
     }
-    let description = 'repos';
-    if (jour.etat === 'faite') description = jour.faites.map((s) => modeleDe(s.type).nom).join(' et ');
+    let apparence = jour.etat;
+    if (jour.etat === 'repos') apparence = jour.prevue ? 'libre' : 'repos';
+    let description = apparence === 'repos' ? 'repos' : 'pas de séance';
+    if (faite) description = `${jour.faites.map((s) => modeleDe(s.type).nom).join(' et ')}, toucher pour voir`;
     if (jour.etat === 'ratee') description = 'séance ratée';
-    if (jour.etat === 'a-faire') description = 'aujourd’hui';
+    if (jour.etat === 'a-faire') description = 'aujourd’hui, séance prévue';
     return `
-      <button type="button" class="h-case h-${jour.etat}${jour.estAujourdhui ? ' aujourdhui' : ''}" style="${style}"
-        data-jour="${jour.texte}" aria-label="${jour.numero} : ${description}" aria-pressed="${jour.texte === choisi}"
-        ${jour.etat === 'repos' ? 'disabled' : ''}>${jour.numero}</button>`;
+      <button type="button" class="h-case h-${apparence}${jour.estAujourdhui ? ' aujourdhui' : ''}" style="${style}"
+        ${faite ? `data-jour="${jour.texte}" aria-pressed="${jour.texte === choisi}"` : 'disabled'}
+        aria-label="${jour.numero} : ${description}">${jour.numero}</button>`;
   }
 
   function carteCalendrier(cal) {
@@ -87,7 +88,7 @@ export async function afficherHistorique(ecran, parametre, estActuel) {
           <span class="h-faites"><strong>${cal.faites} / ${cal.prevues}</strong> faites</span>
           <span class="h-ratees"><strong>${cal.ratees}</strong> ratée${cal.ratees > 1 ? 's' : ''}</span>
         </div>
-        <div class="h-lettres" aria-hidden="true">${[...'LMMJVSD'].map((l) => `<span>${l}</span>`).join('')}</div>
+        <div class="h-lettres" aria-hidden="true">${[...'LMMJVSD'].map((l, i) => `<span class="${PROGRAMME.some((s) => s.jour % 7 === (i + 1) % 7) ? '' : 'h-lettre-repos'}">${l}</span>`).join('')}</div>
         <div class="h-grille">${'<span></span>'.repeat(cal.decalage)}${cal.jours.map(caseDuJour).join('')}</div>
         <div class="h-legende">
           ${PROGRAMME.map((s) => `<span><i style="background: ${s.couleur}"></i>${s.nom}</span>`).join('')}
@@ -124,7 +125,6 @@ export async function afficherHistorique(ecran, parametre, estActuel) {
             ${reglage('poids', -1, edition.series[0].poids, 'Poids', 'kg')}
           </div>`}
         ${lignes}
-        ${edition.parSerie || exercice.series.length < 2 ? '' : '<button type="button" class="h-lien" data-action="par-serie">Un poids différent par série</button>'}
         <div class="h-boutons">
           <button type="button" class="choix" data-action="annuler">Annuler</button>
           <button type="button" class="choix principal" data-action="enregistrer">Enregistrer</button>
@@ -152,15 +152,11 @@ export async function afficherHistorique(ecran, parametre, estActuel) {
 
   function carteSeance(seance) {
     const modele = modeleDe(seance.type);
-    const nombre = seance.series.length;
     return `
       <section class="h-carte h-detail">
         <header>
-          <div>
-            <span class="h-date">${dateDe(seance.date)}</span>
-            <h3><i style="background: ${modele.couleur}"></i>${modele.nom}</h3>
-          </div>
-          <span class="h-resume">${formaterDureeSeance(seance.fin - seance.debut)}<br>${nombre} série${nombre > 1 ? 's' : ''}</span>
+          <span class="h-date">${dateDe(seance.date)}</span>
+          <h3><i style="background: ${modele.couleur}"></i>${modele.nom}</h3>
         </header>
         <ul>${exercicesDeLaSeance(seance).map((e) => ligneExercice(seance, e)).join('')}</ul>
         <button type="button" class="h-supprimer" data-action="supprimer" data-seance="${seance.id}">Supprimer la séance</button>
@@ -172,22 +168,7 @@ export async function afficherHistorique(ecran, parametre, estActuel) {
     if (!jour) {
       return `<p class="h-carte h-vide">${seances.length ? 'Aucune séance ce mois-ci.' : 'Ta première séance apparaîtra ici.'}</p>`;
     }
-    if (jour.etat === 'faite') return jour.faites.map(carteSeance).join('');
-    if (jour.etat === 'ratee') {
-      return `
-        <section class="h-carte h-carte-ratee">
-          <span class="h-date">${dateDe(jour.texte)}</span>
-          <h3>${jour.prevue.nom} · ratée</h3>
-          <p>Une séance ratée, ça arrive. Deux d’affilée, c’est une habitude qui commence.</p>
-        </section>`;
-    }
-    const type = enCours?.type ?? jour.prevue.id;
-    return `
-      <section class="h-carte h-aujourdhui">
-        <span class="h-date">${enCours ? 'Séance en cours' : 'Aujourd’hui · prévue'}</span>
-        <h3>${modeleDe(type).nom}</h3>
-        <button type="button" class="bouton-suivant" data-action="commencer" data-type="${type}">${enCours ? 'Reprendre la séance' : 'Commencer la séance'}</button>
-      </section>`;
+    return jour.faites.map(carteSeance).join('');
   }
 
   function dessiner() {
@@ -256,7 +237,7 @@ export async function afficherHistorique(ecran, parametre, estActuel) {
     if (!estActuel()) return;
     // Le jour reste affiché s'il a encore quelque chose à montrer.
     const cal = calendrier();
-    if (cal.jours.find((j) => j.texte === choisi)?.etat === 'repos') choisi = jourParDefaut(cal);
+    if (cal.jours.find((j) => j.texte === choisi)?.etat !== 'faite') choisi = jourParDefaut(cal);
     dessiner();
   }
 
@@ -290,10 +271,6 @@ export async function afficherHistorique(ecran, parametre, estActuel) {
     if (action === 'regler') {
       regler(bouton.dataset.type, Number(bouton.dataset.index), Number(bouton.dataset.sens));
     }
-    if (action === 'par-serie') {
-      edition.parSerie = true;
-      dessiner();
-    }
     if (action === 'annuler') {
       edition = null;
       dessiner();
@@ -306,7 +283,6 @@ export async function afficherHistorique(ecran, parametre, estActuel) {
       });
     }
     if (action === 'supprimer') supprimer(bouton.dataset.seance).catch(signaler);
-    if (action === 'commencer') demarrerSeance(bouton.dataset.type).catch(signaler);
   });
 
   // Saisie au clavier, comme pendant la séance.

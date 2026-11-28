@@ -35,12 +35,9 @@ export function calendrierDuMois(annee, mois, seances, aujourdhui) {
   };
 }
 
-// Le jour montré à l'ouverture d'un mois : aujourd'hui s'il compte,
-// sinon le dernier jour où il s'est passé quelque chose.
+// Le jour montré à l'ouverture d'un mois : la dernière séance faite.
 export function jourParDefaut(calendrier) {
-  const aujourdhui = calendrier.jours.find((j) => j.estAujourdhui && j.etat !== 'repos');
-  const dernier = [...calendrier.jours].reverse().find((j) => j.etat !== 'repos');
-  return (aujourdhui ?? dernier)?.texte ?? null;
+  return [...calendrier.jours].reverse().find((j) => j.etat === 'faite')?.texte ?? null;
 }
 
 // Les séries d'une séance, regroupées par exercice, dans l'ordre fait.

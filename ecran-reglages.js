@@ -159,7 +159,7 @@ export async function afficherReglages(ecran, parametre, estActuel) {
         ${carteCycle()}
         ${cartePaliers()}
         ${carteDonnees()}
-        <p class="carte-mesures">Affichage (version 11) : ${mesuresAffichage()}</p>
+        <p class="carte-mesures">Affichage (version 12) : ${mesuresAffichage()}</p>
       </div>`;
     trouver('.reglages-corps').scrollTop = defilement;
     racine.querySelectorAll('details').forEach((liste) => {

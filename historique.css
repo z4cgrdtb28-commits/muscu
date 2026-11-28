@@ -35,7 +35,8 @@
 .h-ratees { border: 1px dashed #6B6F7D; color: var(--texte-secondaire); }
 
 .h-lettres, .h-grille { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
-.h-lettres span { text-align: center; font-size: 13px; font-weight: 700; color: var(--texte-discret); }
+.h-lettres span { text-align: center; font-size: 13px; font-weight: 700; color: var(--texte); }
+.h-lettres span.h-lettre-repos { color: #55585F; }
 
 .h-case {
   aspect-ratio: 1;
@@ -55,10 +56,15 @@
 
 .h-case:disabled { cursor: default; }
 .h-case:not(:disabled):active { transform: scale(0.9); }
-.h-case.h-faite { background: var(--jour); color: #0F1015; font-weight: 700; }
+/* Séance faite : en couleur, c'est la seule case qui se touche. */
+.h-case.h-faite { background: var(--jour); color: #0F1015; font-size: 17px; font-weight: 800; }
+/* Repos : grisé, en retrait. */
+.h-case.h-repos { background: rgba(255, 255, 255, 0.06); color: #4A4D55; font-weight: 500; }
+/* Jour d'entraînement sans séance (à venir ou avant tes débuts) */
+.h-case.h-libre { color: var(--texte-discret); }
 .h-case.h-ratee { border: 2px dashed #6B6F7D; color: var(--texte-discret); }
 .h-case.h-a-faire { border-color: var(--accent); color: var(--accent); font-weight: 700; }
-.h-case.h-repos.aujourdhui { color: var(--accent); font-weight: 700; }
+.h-case.aujourdhui:not(.h-faite) { color: var(--accent); }
 .h-case[aria-pressed='true'] { box-shadow: 0 0 0 2px var(--carte), 0 0 0 4px var(--texte); }
 
 .h-legende { display: grid; grid-template-columns: repeat(4, auto); justify-content: space-between; gap: 6px 8px; padding: 4px 2px 0; font-size: 12px; color: var(--texte-secondaire); }
@@ -67,7 +73,7 @@
 
 /* ---------- Le détail d'une séance ---------- */
 .h-detail { padding: 16px 12px 12px; display: flex; flex-direction: column; gap: 10px; }
-.h-detail header { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 0 4px; }
+.h-detail header { padding: 0 4px; }
 .h-date { display: block; font-size: 14px; color: var(--texte-discret); }
 .historique h3 { display: flex; align-items: center; gap: 8px; font-family: var(--police-titre); font-size: 27px; line-height: 1.2; text-transform: uppercase; }
 .historique h3 i { width: 14px; height: 14px; flex-shrink: 0; border-radius: 4px; }
@@ -157,10 +163,5 @@
 
 .h-supprimer { min-height: 46px; border: 1px solid #3A3D4A; border-radius: 23px; background: transparent; color: var(--texte-secondaire); font-size: 14px; font-weight: 600; }
 
-/* ---------- Jour raté, jour même, mois vide ---------- */
-.h-carte-ratee, .h-aujourdhui { padding: 18px; display: flex; flex-direction: column; gap: 8px; }
-.h-carte-ratee { border: 1px dashed #6B6F7D; }
-.historique .h-carte-ratee p { font-size: 15px; line-height: 1.45; color: var(--texte-secondaire); }
-.h-aujourdhui { border: 1px solid var(--accent); }
-.h-aujourdhui .bouton-suivant { margin-top: 6px; }
+/* ---------- Mois sans séance ---------- */
 .historique .h-vide { padding: 18px; font-size: 15px; text-align: center; color: var(--texte-secondaire); }
