@@ -77,6 +77,19 @@ export async function listerSeances() {
   return seances.sort((a, b) => a.debut - b.debut);
 }
 
+// Remplace une séance déjà enregistrée (correction).
+export function modifierSeance(seance) {
+  return operation(['seances'], 'readwrite', (tiroir) => {
+    tiroir('seances').put(seance);
+  });
+}
+
+export function supprimerSeance(id) {
+  return operation(['seances'], 'readwrite', (tiroir) => {
+    tiroir('seances').delete(id);
+  });
+}
+
 // Les pesées, de la plus ancienne à la plus récente.
 export async function listerPesees() {
   const pesees = await operation(['pesees'], 'readonly', (tiroir) => tiroir('pesees').getAll());

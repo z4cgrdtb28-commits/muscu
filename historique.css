@@ -1,0 +1,166 @@
+/* L'ÉCRAN HISTORIQUE (contenu de la maquette Historique, nouveau style).
+   Les couleurs de séance ne servent qu'ici. */
+
+.historique { display: flex; flex-direction: column; gap: 14px; }
+.historique > * { flex-shrink: 0; }
+.historique button { font-family: inherit; }
+.historique h2, .historique h3, .historique p { margin: 0; }
+
+.h-carte { background: var(--carte); border-radius: 22px; }
+
+/* ---------- Le calendrier ---------- */
+.h-calendrier { padding: 12px 12px 14px; display: flex; flex-direction: column; gap: 10px; }
+.h-mois { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.h-mois h2 { font-family: var(--police-titre); font-size: 24px; text-transform: uppercase; }
+
+.h-fleche {
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: none;
+  border-radius: 22px;
+  background: var(--bouton);
+  color: var(--texte);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.h-fleche:disabled { opacity: 0.25; cursor: default; }
+
+.h-bilan { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; }
+.h-bilan > span { min-height: 34px; padding: 4px 14px; border-radius: 17px; display: flex; align-items: center; gap: 6px; font-size: 15px; }
+.h-bilan strong { font-family: var(--police-titre); font-size: 19px; }
+.h-faites { background: var(--bouton); }
+.h-ratees { border: 1px dashed #6B6F7D; color: var(--texte-secondaire); }
+
+.h-lettres, .h-grille { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
+.h-lettres span { text-align: center; font-size: 13px; font-weight: 700; color: var(--texte-discret); }
+
+.h-case {
+  aspect-ratio: 1;
+  width: 100%;
+  padding: 0;
+  border: 2px solid transparent;
+  border-radius: 13px;
+  background: transparent;
+  color: #5F626C;
+  font-size: 16px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.12s ease, box-shadow 0.15s ease;
+}
+
+.h-case:disabled { cursor: default; }
+.h-case:not(:disabled):active { transform: scale(0.9); }
+.h-case.h-faite { background: var(--jour); color: #0F1015; font-weight: 700; }
+.h-case.h-ratee { border: 2px dashed #6B6F7D; color: var(--texte-discret); }
+.h-case.h-a-faire { border-color: var(--accent); color: var(--accent); font-weight: 700; }
+.h-case.h-repos.aujourdhui { color: var(--accent); font-weight: 700; }
+.h-case[aria-pressed='true'] { box-shadow: 0 0 0 2px var(--carte), 0 0 0 4px var(--texte); }
+
+.h-legende { display: grid; grid-template-columns: repeat(4, auto); justify-content: space-between; gap: 6px 8px; padding: 4px 2px 0; font-size: 12px; color: var(--texte-secondaire); }
+.h-legende span { display: flex; align-items: center; gap: 5px; white-space: nowrap; }
+.h-legende i { width: 10px; height: 10px; border-radius: 3px; }
+
+/* ---------- Le détail d'une séance ---------- */
+.h-detail { padding: 16px 12px 12px; display: flex; flex-direction: column; gap: 10px; }
+.h-detail header { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 0 4px; }
+.h-date { display: block; font-size: 14px; color: var(--texte-discret); }
+.historique h3 { display: flex; align-items: center; gap: 8px; font-family: var(--police-titre); font-size: 27px; line-height: 1.2; text-transform: uppercase; }
+.historique h3 i { width: 14px; height: 14px; flex-shrink: 0; border-radius: 4px; }
+.h-resume { text-align: right; font-size: 14px; font-weight: 600; line-height: 1.5; color: var(--texte-secondaire); white-space: nowrap; }
+
+.h-detail ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.h-exercice { border: 1px solid transparent; border-radius: 18px; background: #0E1013; padding: 10px 10px 10px 14px; }
+.h-exercice.ouvert { border-color: var(--accent); }
+.h-exercice-haut { display: flex; align-items: center; gap: 10px; }
+.h-exercice-texte { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+.h-exercice-nom { font-size: 16px; font-weight: 600; line-height: 1.25; }
+.h-pastilles { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
+
+.h-pastille {
+  min-width: 30px;
+  min-height: 28px;
+  padding: 2px 8px;
+  border-radius: 14px;
+  background: var(--bouton);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.h-pastille small { font-size: 13px; font-weight: 500; color: var(--texte-secondaire); }
+.h-corrige { padding: 4px 9px; border-radius: 12px; background: var(--teinte); color: var(--accent); font-size: 12px; font-weight: 700; }
+.h-poids { font-family: var(--police-titre); font-size: 24px; font-weight: 700; white-space: nowrap; }
+.h-poids small { font-size: 14px; color: var(--texte-discret); }
+
+.h-crayon {
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  padding: 0;
+  border: none;
+  border-radius: 22px;
+  background: var(--bouton);
+  color: var(--texte-secondaire);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.h-crayon[aria-expanded='true'] { background: var(--accent); color: var(--texte-sur-couleur); }
+
+/* ---------- La correction ---------- */
+.h-editeur { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--bouton); display: flex; flex-direction: column; gap: 10px; }
+.h-serie-edition { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.h-serie-edition > span { min-width: 62px; font-size: 15px; font-weight: 600; color: var(--texte-secondaire); }
+.h-reglage { margin-left: auto; display: flex; align-items: center; gap: 6px; }
+
+.h-reglage button {
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: none;
+  border-radius: 22px;
+  background: var(--bouton);
+  color: var(--texte);
+  font-size: 20px;
+}
+
+.h-reglage label { width: 112px; display: flex; align-items: baseline; justify-content: center; gap: 4px; }
+.h-reglage label span { font-size: 13px; color: var(--texte-discret); }
+
+.h-reglage input {
+  width: 66px;
+  height: 44px;
+  padding: 0;
+  border: none;
+  border-radius: 10px;
+  background: var(--carte);
+  color: var(--texte);
+  font-family: var(--police-titre);
+  font-size: 21px;
+  font-weight: 700;
+  text-align: center;
+}
+
+.h-reglage input:focus { outline: 2px solid var(--accent); }
+
+.h-lien { min-height: 44px; border: none; background: transparent; color: var(--texte-secondaire); font-size: 14px; text-decoration: underline; text-underline-offset: 3px; }
+.h-boutons { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+
+.h-supprimer { min-height: 46px; border: 1px solid #3A3D4A; border-radius: 23px; background: transparent; color: var(--texte-secondaire); font-size: 14px; font-weight: 600; }
+
+/* ---------- Jour raté, jour même, mois vide ---------- */
+.h-carte-ratee, .h-aujourdhui { padding: 18px; display: flex; flex-direction: column; gap: 8px; }
+.h-carte-ratee { border: 1px dashed #6B6F7D; }
+.historique .h-carte-ratee p { font-size: 15px; line-height: 1.45; color: var(--texte-secondaire); }
+.h-aujourdhui { border: 1px solid var(--accent); }
+.h-aujourdhui .bouton-suivant { margin-top: 6px; }
+.historique .h-vide { padding: 18px; font-size: 15px; text-align: center; color: var(--texte-secondaire); }

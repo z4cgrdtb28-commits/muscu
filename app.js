@@ -10,6 +10,7 @@ import { fermerFeuille } from './feuille.js';
 import { surveillerHauteur } from './hauteur.js';
 import { sensDuPassage, passerA } from './navigation.js';
 import { lancer } from './lancement.js';
+import { afficherHistorique } from './ecran-historique.js';
 
 surveillerHauteur();
 
@@ -28,7 +29,7 @@ function ecranEnAttente(titre, etape) {
 const ONGLETS = {
   accueil: { nom: 'Accueil', afficher: afficherAccueil },
   programme: { nom: 'Séances', afficher: afficherProgramme },
-  historique: { nom: 'Historique', afficher: ecranEnAttente('Historique', 5) },
+  historique: { nom: 'Historique', afficher: afficherHistorique },
   progres: { nom: 'Progrès', afficher: ecranEnAttente('Progrès', 6) },
 };
 

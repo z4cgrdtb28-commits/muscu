@@ -1,7 +1,7 @@
 // SERVICE WORKER : il garde une copie de l'appli sur le téléphone.
 // IMPORTANT : à chaque modification de l'appli, augmenter VERSION,
 // sinon le téléphone garde l'ancienne copie.
-const VERSION = '10';
+const VERSION = '11';
 const CACHE = `muscu-${VERSION}`;
 
 // Tous les fichiers nécessaires sans réseau.
@@ -28,6 +28,9 @@ const FICHIERS = [
   './hauteur.js',
   './navigation.js',
   './lancement.js',
+  './ecran-historique.js',
+  './calculs-historique.js',
+  './historique.css',
   './accueil.css',
   './ecran-reglages.js',
   './reglages.js',

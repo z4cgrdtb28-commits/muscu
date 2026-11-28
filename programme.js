@@ -181,6 +181,15 @@ export const PROGRAMME = [
   },
 ];
 
+// Retrouve un exercice (ou un remplacement) par son nom, pour son matériel.
+export function trouverExercice(nom) {
+  const exercices = PROGRAMME.flatMap((seance) => seance.exercices);
+  const trouve = exercices.find((e) => e.nom === nom)
+    ?? exercices.flatMap((e) => e.remplacements).find((r) => r.nom === nom);
+  // Nom inconnu (ancien historique importé) : on le traite comme une machine.
+  return trouve ?? { nom, materiel: 'machine' };
+}
+
 // Transforme 150 en "2:30".
 export function formaterDuree(secondes) {
   const minutes = Math.floor(secondes / 60);
