@@ -853,8 +853,6 @@ html.hauteur-corrigee #app { bottom: auto; height: var(--hauteur-app); }
   cursor: pointer;
 }
 
-.carte-mesures { font-size: 11px; line-height: 1.5; text-align: center; color: var(--texte-discret); }
-
 /* Titres en Oswald majuscules, comme la maquette */
 .titre, .seance-nom, .bandeau-titre, .fiche-texte h1, .fin-entete h1,
 .feuille h2, .bouton-lancer, .bouton-suivant {
@@ -973,14 +971,6 @@ html.hauteur-corrigee #app { bottom: auto; height: var(--hauteur-app); }
 @keyframes apparait { from { opacity: 0; transform: scale(0.97); } }
 @keyframes entre-exercice { from { opacity: 0; transform: translateX(18px); } }
 /* Écrans pas encore construits */
-.carte-attente {
-  background: var(--carte);
-  border-radius: 26px;
-  padding: 18px;
-  font-size: 14px;
-  line-height: 1.5;
-  color: var(--texte-secondaire);
-}
 
 /* ---------- Écran d'ouverture (logo Focus) ---------- */
 #lancement {

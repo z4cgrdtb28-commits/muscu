@@ -13,7 +13,6 @@ export function etatPesee(date, pesees, reglages) {
   return null;
 }
 
-
 const dessinerCarte = (place, titre, contenu) => {
   place.innerHTML = `<section class="a-pesee a-entre" aria-label="${titre}">${contenu}</section>`;
 };

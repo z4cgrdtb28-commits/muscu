@@ -3,17 +3,15 @@ import { PROGRAMME, trouverExercice } from './programme.js';
 import { icone } from './icones.js';
 import {
   listerSeances, listerPesees, lireSeanceEnCours, enregistrerPesee, enregistrerReglages,
-  effacerSeancesEtPesees, ajouterDonnees, remplacerDonnees,
+  effacerSeancesEtPesees, remplacerDonnees,
 } from './base-de-donnees.js';
 import { lireReglages, palierPour, semaineDuCycle, DUREE_CYCLE } from './reglages.js';
 import { creerFichierSauvegarde, partagerOuTelecharger, lireSauvegarde } from './sauvegarde.js';
-import { genererExemples } from './exemples.js';
 import {
   arrondir, formaterNombre, lireNombre, dateLocale, dateDepuisTexte, estUneDate,
   formaterDateLongue, echapper,
 } from './formats.js';
 import { demander } from './feuille.js';
-import { mesuresAffichage } from './hauteur.js';
 
 const pluriel = (nombre, mot) => `${nombre} ${mot}${nombre > 1 ? 's' : ''}`;
 const resumer = (seances, pesees) => `${pluriel(seances.length, 'séance')} et ${pluriel(pesees.length, 'pesée')}`;
@@ -139,7 +137,6 @@ export async function afficherReglages(ecran, parametre, estActuel) {
           <input id="fichier-import" type="file" accept=".json,application/json">
         </label>
         <button type="button" class="choix" data-action="effacer" ${vide ? 'disabled' : ''}>Effacer mes séances et pesées</button>
-        ${vide ? '<button type="button" class="choix" data-action="exemples">Charger des données d’exemple</button>' : ''}
         <p class="retour-donnees" role="status">${echapper(message)}</p>
       </section>`;
   }
@@ -164,7 +161,6 @@ export async function afficherReglages(ecran, parametre, estActuel) {
         ${carteCycle()}
         ${cartePaliers()}
         ${carteDonnees()}
-        <p class="carte-mesures">Affichage (version 17) : ${mesuresAffichage()}</p>
       </div>`;
     trouver('.reglages-corps').scrollTop = defilement;
     racine.querySelectorAll('details').forEach((liste) => {
@@ -238,14 +234,6 @@ export async function afficherReglages(ecran, parametre, estActuel) {
     await recharger('Séances et pesées effacées.');
   }
 
-  async function chargerExemples() {
-    // Jamais de mélange avec de vraies données.
-    await charger();
-    if (seances.length > 0 || pesees.length > 0 || enCours) return;
-    await ajouterDonnees(genererExemples(new Date(), reglages));
-    await recharger('Données d’exemple chargées. Efface-les avant de commencer pour de vrai.');
-  }
-
   async function enregistrerPoidsCorps() {
     const retour = trouver('.retour-poids');
     if (poidsSaisi === null || poidsSaisi < 20 || poidsSaisi > 300) {
@@ -294,10 +282,6 @@ export async function afficherReglages(ecran, parametre, estActuel) {
     if (action === 'enregistrer-poids') enregistrerPoidsCorps().catch(signalerErreur);
     if (action === 'exporter') exporter().catch((e) => signalerErreur(e, 'L’export a échoué. Réessaie.'));
     if (action === 'effacer') effacer().catch(signalerErreur);
-    if (action === 'exemples') {
-      bouton.disabled = true;
-      chargerExemples().catch(signalerErreur);
-    }
   });
 
   racine.addEventListener('input', (evenement) => {

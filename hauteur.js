@@ -29,17 +29,3 @@ export function surveillerHauteur() {
   window.addEventListener('resize', corriger);
   window.addEventListener('pageshow', corriger);
 }
-
-// Une ligne de mesures, affichée en bas des Réglages (provisoire).
-export function mesuresAffichage() {
-  const sonde = document.createElement('div');
-  sonde.style.cssText = 'position:fixed;visibility:hidden;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)';
-  document.body.append(sonde);
-  const style = getComputedStyle(sonde);
-  const haut = Math.round(parseFloat(style.paddingTop));
-  const bas = Math.round(parseFloat(style.paddingBottom));
-  sonde.remove();
-  const appli = Math.round(document.getElementById('app').getBoundingClientRect().height);
-  const corrige = document.documentElement.classList.contains('hauteur-corrigee');
-  return `écran ${window.screen.height} · fenêtre ${window.innerHeight} · appli ${appli} · marges ${haut}/${bas} · correction ${corrige ? 'oui' : 'non'}`;
-}

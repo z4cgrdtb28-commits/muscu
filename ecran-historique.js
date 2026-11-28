@@ -144,7 +144,7 @@ export async function afficherHistorique(ecran, parametre, estActuel) {
             <span class="h-pastilles">${pastilles}${exercice.corrige ? '<span class="h-corrige">Corrigé</span>' : ''}</span>
           </div>
           ${exercice.memePoids ? `<span class="h-poids">${formaterNombre(exercice.series[0].poids)}<small> kg${auPoidsDuCorps ? ' lest' : ''}</small></span>` : ''}
-          <button type="button" class="h-crayon" data-action="corriger" data-seance="${seance.id}" data-nom="${echapper(exercice.nom)}" aria-label="Corriger ${echapper(exercice.nom)}" aria-expanded="${ouvert}">${icone(ICONE_CRAYON, 18)}</button>
+          <button type="button" class="h-crayon" data-action="corriger" data-seance="${echapper(seance.id)}" data-nom="${echapper(exercice.nom)}" aria-label="Corriger ${echapper(exercice.nom)}" aria-expanded="${ouvert}">${icone(ICONE_CRAYON, 18)}</button>
         </div>
         ${ouvert ? editeur(exercice) : ''}
       </li>`;
@@ -159,7 +159,7 @@ export async function afficherHistorique(ecran, parametre, estActuel) {
           <h3><i style="background: ${modele.couleur}"></i>${modele.nom}</h3>
         </header>
         <ul>${exercicesDeLaSeance(seance).map((e) => ligneExercice(seance, e)).join('')}</ul>
-        <button type="button" class="h-supprimer" data-action="supprimer" data-seance="${seance.id}">Supprimer la séance</button>
+        <button type="button" class="h-supprimer" data-action="supprimer" data-seance="${echapper(seance.id)}">Supprimer la séance</button>
       </section>`;
   }
 

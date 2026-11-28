@@ -33,8 +33,24 @@ function ouvrir() {
   return connexion;
 }
 
-// Exécute une opération, et attend qu'elle soit VRAIMENT écrite.
+// Ces erreurs signalent une connexion devenue inutilisable (cela peut
+// arriver sur iPhone après une mise en veille).
+const CONNEXION_PERDUE = ['InvalidStateError', 'UnknownError', 'TransactionInactiveError'];
+
+// Exécute une opération. Si la connexion est perdue, on se reconnecte et on
+// réessaie une fois : rien n'avait été écrit, l'opération est annulée en entier.
 async function operation(tiroirs, mode, travail) {
+  try {
+    return await executer(tiroirs, mode, travail);
+  } catch (erreur) {
+    if (!CONNEXION_PERDUE.includes(erreur?.name)) throw erreur;
+    connexion = null;
+    return executer(tiroirs, mode, travail);
+  }
+}
+
+// Une opération n'est terminée que lorsqu'elle est VRAIMENT écrite.
+async function executer(tiroirs, mode, travail) {
   const base = await ouvrir();
   return new Promise((reussir, echouer) => {
     const transaction = base.transaction(tiroirs, mode);
@@ -120,14 +136,6 @@ export function effacerSeancesEtPesees() {
     tiroir('seances').clear();
     tiroir('pesees').clear();
     tiroir('divers').delete(CLE_EN_COURS);
-  });
-}
-
-// Ajoute des séances et des pesées (données d'exemple).
-export function ajouterDonnees({ seances, pesees }) {
-  return operation(['seances', 'pesees'], 'readwrite', (tiroir) => {
-    seances.forEach((seance) => tiroir('seances').put(seance));
-    pesees.forEach((pesee) => tiroir('pesees').put(pesee));
   });
 }
 
