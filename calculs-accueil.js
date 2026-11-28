@@ -90,7 +90,9 @@ export function bilanDuMois(date, seances) {
 
   let titre = 'Séances ce mois';
   if (estBilan) titre = /^[aeiouéè]/i.test(nomMois) ? `Bilan d’${nomMois}` : `Bilan de ${nomMois}`;
-  return { titre, faites: duMois.length, prevues, barres };
+  // "Ce mois", ou le nom du mois terminé quand on montre son bilan.
+  const nomCourt = estBilan ? `${nomMois.charAt(0).toUpperCase()}${nomMois.slice(1)}` : 'Ce mois';
+  return { titre, nomCourt, faites: duMois.length, prevues, barres };
 }
 
 // ---------- Objectif du jour : le premier exercice de la séance ----------
