@@ -1,5 +1,7 @@
 import { PROGRAMME, REPOS, formaterDuree, seanceDuJourOuSuivante } from './programme.js';
 import { MATERIELS, icone } from './icones.js';
+import { lireSeanceEnCours } from './base-de-donnees.js';
+import { demarrerSeance } from './demarrer-seance.js';
 
 // La séance choisie reste en mémoire quand on change d'onglet.
 let seanceChoisie = null;
@@ -61,10 +63,19 @@ export function afficherProgramme(ecran) {
     });
   });
 
-  // Provisoire : la séance sera branchée à l'étape 2.
-  ecran.querySelector('.bouton-lancer').addEventListener('click', () => {
-    const message = ecran.querySelector('.message');
-    message.textContent = 'La séance arrive à l’étape 2.';
-    message.scrollIntoView({ block: 'nearest' });
-  });
+  const lancer = ecran.querySelector('.bouton-lancer');
+  const message = ecran.querySelector('.message');
+  const signaler = (erreur) => {
+    console.error(erreur);
+    message.textContent = 'Impossible d’accéder à l’enregistrement du téléphone.';
+  };
+
+  lancer.addEventListener('click', () => demarrerSeance(seance.id).catch(signaler));
+
+  // Si cette séance est déjà commencée, le bouton propose de la reprendre.
+  lireSeanceEnCours()
+    .then((enCours) => {
+      if (enCours?.type === seance.id) lancer.textContent = `Reprendre ${seance.nom}`;
+    })
+    .catch(signaler);
 }

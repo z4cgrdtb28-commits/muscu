@@ -11,10 +11,21 @@ export const REPOS = {
   '12-15': 60,
 };
 
+// De combien de kg on augmente, selon le matériel.
+// Haltères : poids d'UN haltère. Poids du corps : le lest ajouté.
+export const PALIERS = {
+  barre: 2.5,
+  halteres: 2,
+  machine: 2.5,
+  poulie: 2.5,
+  corps: 2.5,
+};
+
 // Petits raccourcis pour écrire les exercices de façon lisible.
 // "jour" suit la règle de JavaScript : 1 = lundi, 2 = mardi, etc.
-const exo = (nom, series, reps, materiel, muscles, remplacements) =>
-  ({ nom, series, reps, materiel, muscles, remplacements });
+// options.poidsDepart : poids proposé la toute première fois (0 sinon).
+const exo = (nom, series, reps, materiel, muscles, remplacements, options = {}) =>
+  ({ nom, series, reps, materiel, muscles, remplacements, ...options });
 
 // assistance : true = les kg notés sont une AIDE (plus de kg = plus facile).
 const alt = (nom, materiel, options = {}) => ({ nom, materiel, ...options });
@@ -34,7 +45,7 @@ export const PROGRAMME = [
       exo('Développé couché barre', 3, '6-8', 'barre', ['pecs', 'triceps'], [
         alt('Développé couché haltères', 'halteres'),
         alt('Développé couché machine', 'machine'),
-      ]),
+      ], { poidsDepart: 20 }),
       exo('Développé incliné haltères', 3, '8-10', 'halteres', ['pecs', 'epaules'], [
         alt('Développé incliné barre', 'barre'),
         alt('Développé incliné machine', 'machine'),
@@ -171,6 +182,13 @@ export function formaterDuree(secondes) {
   const minutes = Math.floor(secondes / 60);
   const reste = String(secondes % 60).padStart(2, '0');
   return `${minutes}:${reste}`;
+}
+
+// La prochaine séance prévue APRÈS ce jour-là, avec le nom du jour.
+export function prochaineSeance(date) {
+  const jour = date.getDay() === 0 ? 7 : date.getDay();
+  const seance = PROGRAMME.find((s) => s.jour > jour) ?? PROGRAMME[0];
+  return { seance, quand: seance.jourLong.toLowerCase() };
 }
 
 // La séance du jour, ou sinon la prochaine prévue.
