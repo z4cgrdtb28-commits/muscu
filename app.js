@@ -11,26 +11,16 @@ import { surveillerHauteur } from './hauteur.js';
 import { sensDuPassage, passerA } from './navigation.js';
 import { lancer } from './lancement.js';
 import { afficherHistorique } from './ecran-historique.js';
+import { afficherProgres } from './ecran-progres.js';
 
 surveillerHauteur();
-
-// Provisoire : écran affiché tant que la vraie page n'est pas construite.
-function ecranEnAttente(titre, etape) {
-  return (ecran) => {
-    ecran.innerHTML = `
-      <header class="entete">
-        <h1 class="titre">${titre}</h1>
-      </header>
-      <p class="carte-attente">Cet écran arrive à l’étape ${etape}.</p>`;
-  };
-}
 
 // Les 4 écrans du menu.
 const ONGLETS = {
   accueil: { nom: 'Accueil', afficher: afficherAccueil },
   programme: { nom: 'Séances', afficher: afficherProgramme },
   historique: { nom: 'Historique', afficher: afficherHistorique },
-  progres: { nom: 'Progrès', afficher: ecranEnAttente('Progrès', 6) },
+  progres: { nom: 'Progrès', afficher: afficherProgres },
 };
 
 // Les écrans en plein écran, sans menu.
