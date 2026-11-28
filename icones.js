@@ -1,0 +1,26 @@
+// Toutes les icônes sont des dessins au trait (reprises des maquettes).
+
+// Icônes du matériel
+export const MATERIELS = {
+  barre: { nom: 'Barre', trace: 'M2 12h20M5 7v10M8 9v6M19 7v10M16 9v6' },
+  halteres: { nom: 'Haltères', trace: 'M8 12h8M5 8v8M8 9v6M19 8v8M16 9v6' },
+  poulie: { nom: 'Poulie', trace: 'M9 5a3 3 0 1 0 6 0a3 3 0 1 0 -6 0M12 8v9M12 17l-4 3M12 17l4 3M7 20h10' },
+  machine: { nom: 'Machine', trace: 'M4 3h5v18H4zM9 7h11M15 7v7M11 18h9M11 18v-5' },
+  corps: { nom: 'Poids du corps', trace: 'M3 4h18M10 10a2 2 0 1 0 4 0a2 2 0 1 0 -4 0M9 4l3 4l3-4M12 12v6M12 18l-2 3M12 18l2 3' },
+};
+
+// Icônes du menu
+export const ICONES_MENU = {
+  accueil: 'M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z',
+  programme: 'M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01',
+  historique: 'M3 12a9 9 0 1 0 3-6.7M3 4v5h5M12 7v5l3 2',
+  progres: 'M3 17l6-6 4 4 8-8M15 7h6v6',
+};
+
+// Fabrique le code d'une icône. Elle prend la couleur du texte autour d'elle.
+export function icone(trace, taille, epaisseur = 2, description = '') {
+  const accessibilite = description
+    ? `role="img" aria-label="${description}"`
+    : 'aria-hidden="true"';
+  return `<svg ${accessibilite} width="${taille}" height="${taille}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${epaisseur}" stroke-linecap="round" stroke-linejoin="round"><path d="${trace}"/></svg>`;
+}

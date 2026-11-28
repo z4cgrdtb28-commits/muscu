@@ -1,0 +1,269 @@
+/* Polices rangées dans l'appli pour marcher sans réseau */
+@font-face {
+  font-family: 'Inter';
+  src: url('../polices/inter.woff2') format('woff2');
+  font-weight: 100 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Space Grotesk';
+  src: url('../polices/space-grotesk.woff2') format('woff2');
+  font-weight: 300 700;
+  font-display: swap;
+}
+
+/* Couleurs du design (reprises des maquettes) */
+:root {
+  --fond: #0B0B0E;
+  --carte: #1C1D24;
+  --bouton: #2A2B33;
+  --texte: #EDEEF2;
+  --texte-secondaire: #C9CCD6;
+  --texte-discret: #8D91A0;
+  --texte-sur-couleur: #0F1015;
+  --police-titre: 'Space Grotesk', system-ui, sans-serif;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  background: var(--fond);
+}
+
+body {
+  color: var(--texte);
+  font-family: 'Inter', system-ui, sans-serif;
+  -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+}
+
+button {
+  font-family: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+a {
+  color: var(--texte);
+  text-decoration: none;
+  touch-action: manipulation;
+}
+
+h1, h2, p, ol { margin: 0; }
+
+/* Structure : un écran qui défile, le menu fixe en bas.
+   Les "env(safe-area-...)" évitent l'encoche et la barre du bas de l'iPhone. */
+#app {
+  position: fixed;
+  inset: 0;
+  max-width: 480px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  padding-top: env(safe-area-inset-top);
+}
+
+#ecran {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 24px 20px 20px;
+}
+
+#ecran > * { flex-shrink: 0; }
+
+/* Menu flottant */
+.menu-zone {
+  flex-shrink: 0;
+  padding: 8px 16px max(20px, env(safe-area-inset-bottom));
+}
+
+.menu {
+  height: 64px;
+  border-radius: 32px;
+  background: var(--carte);
+  border: 1px solid var(--bouton);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 7px;
+}
+
+.onglet {
+  width: 56px;
+  height: 48px;
+  border-radius: 24px;
+  color: var(--texte-discret);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.onglet[aria-current='page'] {
+  width: auto;
+  padding: 0 18px;
+  gap: 7px;
+  background: var(--texte);
+  color: var(--texte-sur-couleur);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+/* En-tête d'écran */
+.entete {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.surtitre {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--texte-discret);
+}
+
+.titre {
+  font-family: var(--police-titre);
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: -0.5px;
+  line-height: 1.1;
+}
+
+/* Écran Programme.
+   --couleur et --teinte changent selon la séance choisie. */
+.choix-seance {
+  background: var(--carte);
+  border-radius: 16px;
+  padding: 4px;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 4px;
+}
+
+.choix-seance button {
+  height: 50px;
+  padding: 0;
+  border: none;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--couleur);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+}
+
+.choix-seance button[aria-selected='true'] {
+  background: var(--couleur);
+  color: var(--texte-sur-couleur);
+}
+
+.choix-seance .jour { font-size: 11px; font-weight: 600; opacity: 0.85; }
+.choix-seance .nom { font-size: 14px; font-weight: 700; white-space: nowrap; }
+
+.bandeau {
+  background: var(--couleur);
+  color: var(--texte-sur-couleur);
+  border-radius: 24px;
+  padding: 14px 16px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.bandeau-gauche { display: flex; flex-direction: column; gap: 2px; }
+
+.bandeau-titre {
+  font-family: var(--police-titre);
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.bandeau-muscles { font-size: 13px; font-weight: 600; }
+
+.bandeau-droite {
+  font-size: 13px;
+  font-weight: 700;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.liste-exercices {
+  list-style: none;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.exercice {
+  background: var(--carte);
+  border-radius: 16px;
+  padding: 8px 14px 8px 8px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.tuile {
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  border-radius: 12px;
+  background: var(--teinte);
+  color: var(--couleur);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.exercice-texte {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.exercice-nom { font-size: 15px; font-weight: 600; line-height: 1.25; }
+.exercice-detail { font-size: 13px; color: var(--texte-discret); }
+.exercice-detail strong { color: var(--texte-secondaire); font-weight: 600; }
+
+.bouton-lancer {
+  height: 52px;
+  border: none;
+  border-radius: 14px;
+  background: var(--couleur);
+  color: var(--texte-sur-couleur);
+  font-weight: 700;
+  font-size: 16px;
+}
+
+.message {
+  font-size: 13px;
+  color: var(--texte-secondaire);
+  text-align: center;
+}
+
+.message:empty { display: none; }
+
+/* Écrans pas encore construits */
+.carte-attente {
+  background: var(--carte);
+  border-radius: 26px;
+  padding: 18px;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--texte-secondaire);
+}
