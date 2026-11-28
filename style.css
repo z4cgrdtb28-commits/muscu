@@ -6,22 +6,32 @@
   font-display: swap;
 }
 @font-face {
-  font-family: 'Space Grotesk';
-  src: url('./space-grotesk.woff2') format('woff2');
-  font-weight: 300 700;
+  font-family: 'Oswald';
+  src: url('./oswald.woff2') format('woff2');
+  font-weight: 200 700;
   font-display: swap;
 }
 
-/* Couleurs du design (reprises des maquettes) */
+/* Couleurs de la maquette "muscu-design" */
 :root {
-  --fond: #0B0B0E;
-  --carte: #1C1D24;
-  --bouton: #2A2B33;
-  --texte: #EDEEF2;
-  --texte-secondaire: #C9CCD6;
-  --texte-discret: #8D91A0;
-  --texte-sur-couleur: #0F1015;
-  --police-titre: 'Space Grotesk', system-ui, sans-serif;
+  --fond: #08090B;
+  --carte: #141619;
+  --bouton: #252729;
+  --texte: #F5F5F5;
+  --texte-secondaire: #C9CCD2;
+  --texte-discret: #95989F;
+  --texte-sur-couleur: #080D05;
+  --accent: #B0F42F;
+  --badge: #FE7802;
+  /* Toute l'appli utilise le vert. Les couleurs par séance (programme.js)
+     ne serviront que dans le calendrier. */
+  --couleur: var(--accent);
+  --teinte: #1B2610;
+  --police-titre: 'Oswald', system-ui, sans-serif;
+  /* La zone de l'heure et de la Dynamic Island, et celle du bas */
+  --haut: env(safe-area-inset-top, 0px);
+  --bas: env(safe-area-inset-bottom, 0px);
+  --hauteur-menu: calc(62px + max(10px, var(--bas) - 10px));
   color-scheme: dark;
 }
 
@@ -55,72 +65,90 @@ a {
 
 h1, h2, p, ol { margin: 0; }
 
-/* Structure : un écran qui défile, le menu fixe en bas.
-   Les "env(safe-area-...)" évitent l'encoche et la barre du bas de l'iPhone. */
+/* Structure : plein écran. L'écran défile, et passe derrière l'heure
+   en haut et derrière le menu en bas. */
 #app {
   position: fixed;
   inset: 0;
   max-width: 480px;
   margin: 0 auto;
-  display: flex;
-  flex-direction: column;
-  padding-top: env(safe-area-inset-top);
+  overflow: hidden;
 }
 
 #ecran {
-  flex: 1;
-  min-height: 0;
+  position: absolute;
+  inset: 0;
+  z-index: 0;
   overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
   display: flex;
   flex-direction: column;
   gap: 16px;
-  padding: 24px 20px 20px;
+  padding: calc(var(--haut) + 12px) 20px calc(var(--hauteur-menu) + 16px);
+  background: var(--fond);
 }
 
 #ecran > * { flex-shrink: 0; }
+
+/* Voile flou derrière l'heure : on voit l'appli passer dessous. */
+#app.plein-ecran .barre-haut { display: none; }
+
+.barre-haut {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 3;
+  height: calc(var(--haut) + 14px);
+  background: linear-gradient(to bottom, rgba(8, 9, 11, 0.75), rgba(8, 9, 11, 0.45) 65%, rgba(8, 9, 11, 0));
+  -webkit-backdrop-filter: blur(18px) saturate(1.3);
+  backdrop-filter: blur(18px) saturate(1.3);
+  /* Le flou s'efface vers le bas : aucun bord visible. */
+  -webkit-mask-image: linear-gradient(to bottom, #000 65%, transparent);
+  mask-image: linear-gradient(to bottom, #000 65%, transparent);
+  /* Invisible tant que rien ne passe dessous. */
+  opacity: 0;
+  transition: opacity 0.2s ease;
+  pointer-events: none;
+}
+
+.barre-haut.visible { opacity: 1; }
 
 /* Correction de la hauteur sur iPhone (voir hauteur.js) */
 html.hauteur-corrigee,
 html.hauteur-corrigee body { height: var(--hauteur-app); }
 html.hauteur-corrigee #app { bottom: auto; height: var(--hauteur-app); }
 
-/* Menu flottant. En bas : 20px comme la maquette, un peu plus sur les
-   iPhone avec la barre d'accueil, pour ne pas la toucher. */
+/* Menu du bas, collé au bord, flouté */
 .menu-zone {
-  flex-shrink: 0;
-  padding: 8px 16px max(20px, calc(env(safe-area-inset-bottom) - 12px));
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 4;
+  padding: 8px 8px max(10px, calc(var(--bas) - 10px));
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(8, 9, 11, 0.78);
+  -webkit-backdrop-filter: blur(24px);
+  backdrop-filter: blur(24px);
 }
 
-.menu {
-  height: 64px;
-  border-radius: 32px;
-  background: var(--carte);
-  border: 1px solid var(--bouton);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 0 7px;
-}
+.menu { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
 
 .onglet {
-  width: 56px;
-  height: 48px;
-  border-radius: 24px;
-  color: var(--texte-discret);
+  min-height: 48px;
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
+  gap: 4px;
+  font-size: 11px;
+  color: var(--texte-discret);
+  transition: color 0.2s ease, transform 0.12s ease;
 }
 
-.onglet[aria-current='page'] {
-  width: auto;
-  padding: 0 18px;
-  gap: 7px;
-  background: var(--texte);
-  color: var(--texte-sur-couleur);
-  font-size: 13px;
-  font-weight: 700;
-}
+.onglet:active { transform: scale(0.92); }
+.onglet[aria-current='page'] { color: var(--accent); font-weight: 600; }
 
 /* En-tête d'écran */
 .entete {
@@ -266,7 +294,6 @@ html.hauteur-corrigee #app { bottom: auto; height: var(--hauteur-app); }
 
 /* Écrans en plein écran (Séance et Fin) : pas de menu, et le bandeau
    de couleur monte jusqu'en haut du téléphone. */
-#app.plein-ecran { padding-top: 0; }
 #app.plein-ecran .menu-zone { display: none; }
 #app.plein-ecran #ecran { padding: 0; gap: 0; overflow: hidden; }
 
@@ -292,7 +319,7 @@ html.hauteur-corrigee #app { bottom: auto; height: var(--hauteur-app); }
   flex-shrink: 0;
   background: var(--couleur);
   color: var(--texte-sur-couleur);
-  padding: calc(18px + env(safe-area-inset-top)) 20px 6px;
+  padding: calc(18px + var(--haut)) 20px 6px;
   display: flex;
   flex-direction: column;
   gap: 2px;
@@ -342,7 +369,7 @@ html.hauteur-corrigee #app { bottom: auto; height: var(--hauteur-app); }
 .avancement span.atteint { background: var(--texte-sur-couleur); }
 
 .seance-corps {
-  padding: 18px 20px max(20px, env(safe-area-inset-bottom));
+  padding: 18px 20px max(20px, var(--bas));
   gap: 14px;
 }
 
@@ -380,7 +407,7 @@ html.hauteur-corrigee #app { bottom: auto; height: var(--hauteur-app); }
   flex-shrink: 0;
   border: none;
   border-radius: 14px;
-  background: #262833;
+  background: var(--bouton);
   color: var(--texte);
   font-size: 24px;
 }
@@ -465,7 +492,7 @@ html.hauteur-corrigee #app { bottom: auto; height: var(--hauteur-app); }
   height: 44px;
   border: none;
   border-radius: 12px;
-  background: #262833;
+  background: var(--bouton);
   color: var(--texte);
   font-size: 20px;
 }
@@ -573,7 +600,7 @@ html.hauteur-corrigee #app { bottom: auto; height: var(--hauteur-app); }
 .feuille {
   background: var(--carte);
   border-radius: 24px 24px 0 0;
-  padding: 20px 20px max(28px, env(safe-area-inset-bottom));
+  padding: 20px 20px max(28px, var(--bas));
   display: flex;
   flex-direction: column;
   gap: 10px;
@@ -606,7 +633,7 @@ html.hauteur-corrigee #app { bottom: auto; height: var(--hauteur-app); }
   flex-shrink: 0;
   background: var(--couleur);
   color: var(--texte-sur-couleur);
-  padding: calc(40px + env(safe-area-inset-top)) 24px 28px;
+  padding: calc(40px + var(--haut)) 24px 28px;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -618,7 +645,7 @@ html.hauteur-corrigee #app { bottom: auto; height: var(--hauteur-app); }
 .fin-entete p { font-size: 15px; font-weight: 600; }
 
 .fin-corps {
-  padding: 20px 20px max(20px, env(safe-area-inset-bottom));
+  padding: 20px 20px max(20px, var(--bas));
   gap: 18px;
 }
 
@@ -654,7 +681,7 @@ html.hauteur-corrigee #app { bottom: auto; height: var(--hauteur-app); }
   align-items: center;
   gap: 12px;
   padding: 11px 0;
-  border-bottom: 1px solid #262833;
+  border-bottom: 1px solid var(--bouton);
   font-size: 14px;
 }
 
@@ -673,7 +700,7 @@ html.hauteur-corrigee #app { bottom: auto; height: var(--hauteur-app); }
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: calc(20px + env(safe-area-inset-top)) 16px 12px;
+  padding: calc(20px + var(--haut)) 16px 12px;
 }
 
 .retour {
@@ -690,7 +717,7 @@ html.hauteur-corrigee #app { bottom: auto; height: var(--hauteur-app); }
   flex: 1;
   min-height: 0;
   overflow-y: auto;
-  padding: 4px 16px max(24px, env(safe-area-inset-bottom));
+  padding: 4px 16px max(24px, var(--bas));
   display: flex;
   flex-direction: column;
   gap: 12px;
@@ -791,7 +818,7 @@ html.hauteur-corrigee #app { bottom: auto; height: var(--hauteur-app); }
 .carte summary::after { content: '+'; margin-left: auto; font-size: 20px; color: var(--texte-discret); }
 .carte details[open] summary::after { content: '−'; }
 .carte ul { list-style: none; margin: 0; padding: 4px 0 12px; display: flex; flex-direction: column; gap: 10px; }
-.pastille { width: 10px; height: 10px; border-radius: 3px; }
+.pastille { width: 10px; height: 10px; border-radius: 3px; background: var(--accent); }
 
 .carte .choix { flex-shrink: 0; }
 .choix:disabled { opacity: 0.4; cursor: default; }
@@ -817,6 +844,59 @@ html.hauteur-corrigee #app { bottom: auto; height: var(--hauteur-app); }
 
 .carte-mesures { font-size: 11px; line-height: 1.5; text-align: center; color: var(--texte-discret); }
 
+/* Titres en Oswald majuscules, comme la maquette */
+.titre, .seance-nom, .bandeau-titre, .fiche-texte h1, .fin-entete h1,
+.feuille h2, .bouton-lancer, .bouton-suivant {
+  text-transform: uppercase;
+  letter-spacing: 0.01em;
+}
+
+.titre { font-size: 34px; line-height: 1.15; }
+.bouton-lancer, .bouton-suivant { font-family: var(--police-titre); font-size: 20px; }
+.choix.principal { border-color: var(--accent); background: var(--accent); }
+
+/* ---------- Passage d'un écran à l'autre ---------- */
+@media (prefers-reduced-motion: no-preference) {
+  /* Téléphones récents : l'ancien et le nouvel écran bougent ensemble. */
+  #ecran { view-transition-name: ecran; }
+  .menu-zone { view-transition-name: menu; }
+  .barre-haut { view-transition-name: haut; }
+
+  ::view-transition-old(ecran), ::view-transition-new(ecran) {
+    animation-duration: 0.34s;
+    animation-timing-function: cubic-bezier(0.22, 0.8, 0.2, 1);
+    animation-fill-mode: both;
+    mix-blend-mode: normal;
+  }
+
+  html[data-sens='gauche']::view-transition-old(ecran) { animation-name: sort-gauche; }
+  html[data-sens='gauche']::view-transition-new(ecran) { animation-name: entre-droite; }
+  html[data-sens='droite']::view-transition-old(ecran) { animation-name: sort-droite; }
+  html[data-sens='droite']::view-transition-new(ecran) { animation-name: entre-gauche; }
+  html[data-sens='monte']::view-transition-old(ecran) { animation-name: s-efface; }
+  html[data-sens='monte']::view-transition-new(ecran) { animation-name: entre-bas; }
+  html[data-sens='descend']::view-transition-old(ecran) { animation-name: sort-bas; z-index: 2; }
+  html[data-sens='descend']::view-transition-new(ecran) { animation-name: apparait; }
+
+  /* Téléphones plus anciens : seul le nouvel écran glisse. */
+  #ecran.entre-gauche { animation: entre-droite 0.34s cubic-bezier(0.22, 0.8, 0.2, 1) backwards; }
+  #ecran.entre-droite { animation: entre-gauche 0.34s cubic-bezier(0.22, 0.8, 0.2, 1) backwards; }
+  #ecran.entre-monte { animation: entre-bas 0.34s cubic-bezier(0.22, 0.8, 0.2, 1) backwards; }
+  #ecran.entre-descend { animation: apparait 0.3s ease backwards; }
+
+  /* Pendant la séance : passage d'un exercice à l'autre */
+  .seance-corps { animation: entre-exercice 0.28s ease backwards; }
+}
+
+@keyframes sort-gauche { to { opacity: 0; transform: translateX(-28%); } }
+@keyframes sort-droite { to { opacity: 0; transform: translateX(28%); } }
+@keyframes entre-droite { from { opacity: 0; transform: translateX(28%); } }
+@keyframes entre-gauche { from { opacity: 0; transform: translateX(-28%); } }
+@keyframes entre-bas { from { opacity: 0; transform: translateY(14%); } }
+@keyframes sort-bas { to { opacity: 0; transform: translateY(14%); } }
+@keyframes s-efface { to { opacity: 0; transform: scale(0.96); } }
+@keyframes apparait { from { opacity: 0; transform: scale(0.97); } }
+@keyframes entre-exercice { from { opacity: 0; transform: translateX(18px); } }
 /* Écrans pas encore construits */
 .carte-attente {
   background: var(--carte);

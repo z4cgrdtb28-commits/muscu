@@ -21,7 +21,7 @@ function ligneExercice(exercice) {
 function bouton(seance) {
   const choisi = seance.id === seanceChoisie;
   return `
-    <button type="button" role="tab" aria-selected="${choisi}" data-seance="${seance.id}" style="--couleur: ${seance.couleur}">
+    <button type="button" role="tab" aria-selected="${choisi}" data-seance="${seance.id}">
       <span class="jour">${seance.jourCourt}</span>
       <span class="nom">${seance.nomCourt}</span>
     </button>`;
@@ -34,14 +34,14 @@ export function afficherProgramme(ecran) {
   ecran.innerHTML = `
     <header class="entete">
       <span class="surtitre">${PROGRAMME.length} séances par semaine</span>
-      <h1 class="titre">Programme</h1>
+      <h1 class="titre">Séances</h1>
     </header>
 
     <div class="choix-seance" role="tablist" aria-label="Choisir la séance">
       ${PROGRAMME.map(bouton).join('')}
     </div>
 
-    <section class="bandeau" style="--couleur: ${seance.couleur}">
+    <section class="bandeau">
       <div class="bandeau-gauche">
         <span class="bandeau-titre">${seance.nom}</span>
         <span class="bandeau-muscles">${seance.muscles}</span>
@@ -49,11 +49,11 @@ export function afficherProgramme(ecran) {
       <span class="bandeau-droite">${seance.jourLong}<br>${seance.exercices.length} exercices</span>
     </section>
 
-    <ol class="liste-exercices" style="--couleur: ${seance.couleur}; --teinte: ${seance.teinte}">
+    <ol class="liste-exercices">
       ${seance.exercices.map(ligneExercice).join('')}
     </ol>
 
-    <button type="button" class="bouton-lancer" style="--couleur: ${seance.couleur}">Lancer ${seance.nom}</button>
+    <button type="button" class="bouton-lancer">Lancer ${seance.nom}</button>
     <p class="message" role="status"></p>`;
 
   ecran.querySelectorAll('[data-seance]').forEach((element) => {

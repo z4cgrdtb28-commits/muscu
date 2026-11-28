@@ -20,7 +20,7 @@ export async function afficherSeance(ecran, parametre, estActuel) {
   const modele = PROGRAMME.find((s) => s.id === seance.type);
   let finie = false; // après la fin ou l'abandon, on n'enregistre plus rien
 
-  ecran.innerHTML = `<div class="seance" style="--couleur: ${modele.couleur}; --teinte: ${modele.teinte}"></div>`;
+  ecran.innerHTML = `<div class="seance"></div>`;
   const racine = ecran.firstElementChild;
 
   const exerciceAffiche = () => seance.exercices[seance.index];

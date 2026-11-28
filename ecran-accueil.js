@@ -1,221 +1,153 @@
-// L'ÉCRAN D'ACCUEIL. Tout est calculé à partir de tes données.
-// Règle : peu de texte, écrit gros, et l'important en premier.
-// De haut en bas : bonjour, phrase, séance, objectif, semaine, poids, exercices.
-import { PROGRAMME } from './programme.js';
+// L'ÉCRAN D'ACCUEIL, d'après la maquette "muscu-design".
+// De haut en bas : bonjour, objectif du jour, phrase du jour, séance.
 import { ICONE_PERSONNE, icone } from './icones.js';
-import { listerSeances, listerPesees, lireSeanceEnCours } from './base-de-donnees.js';
+import { listerSeances, lireSeanceEnCours } from './base-de-donnees.js';
 import { lireReglages } from './reglages.js';
 import { demarrerSeance } from './demarrer-seance.js';
-import {
-  indexPhrase, seanceAAfficher, dureeEstimee, bilanDuMois, objectifDuJour, resumePoids,
-} from './calculs-accueil.js';
-import { joursDeLaSemaine, serieEnCours, apercuExercices } from './calculs-semaine.js';
+import { indexPhrase, seanceAAfficher, dureeEstimee, objectifDuJour } from './calculs-accueil.js';
 import { PHRASES } from './phrases.js';
-import { formaterDateLongue, formaterDureeSeance, dateLocale, echapper } from './formats.js';
+import { formaterNombre, arrondir, dateLocale, echapper } from './formats.js';
 
+const ICONE_FLAMME = 'M8.500 14.500A2.500 2.500 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.500 2 4.900 4 6.500 2 1.600 3 3.500 3 5.500a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.500 2.500 0 0 0 2.500 2.500z';
+const ICONE_HALTERE = 'M14.4 14.4 9.6 9.6M18.657 21.485a2 2 0 1 1-2.829-2.828l-1.767 1.768a2 2 0 1 1-2.829-2.829l6.364-6.364a2 2 0 1 1 2.829 2.829l-1.768 1.767a2 2 0 1 1 2.828 2.829zM21.5 21.5l-1.4-1.4M3.9 3.9 2.5 2.5M6.404 12.768a2 2 0 1 1-2.829-2.829l1.768-1.767a2 2 0 1 1-2.828-2.829l2.828-2.828a2 2 0 1 1 2.829 2.828l1.767-1.768a2 2 0 1 1 2.829 2.829z';
+const ICONE_HORLOGE = 'M2 12a10 10 0 1 0 20 0a10 10 0 1 0 -20 0M12 6v6l4 2';
 const ICONE_CALENDRIER = 'M4 6h16v14H4zM4 10h16M9 3v4M15 3v4';
-const ICONE_FLAMME = 'M12 3c1 4 5 5.500 5 10a5 5 0 0 1 -10 0c0-2 1-3.500 2-4.500c0 2 1 3 2 3c0-3-1-5 1-8.500z';
-const ICONE_COCHE = 'M20 6L9 17l-5-5';
-const ICONE_CHEVRON = 'M9 6l6 6-6 6';
+const LECTURE = '<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M6 4l14 8-14 8z"/></svg>';
 
 const majuscule = (texte) => texte.charAt(0).toUpperCase() + texte.slice(1);
+const unites = (nombre, unite) => (unite === 'reps' && nombre <= 1 ? 'rep' : unite);
+const mouvementReduit = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 // ---------- Bonjour ----------
 
 function entete(reglages, date) {
+  const jour = date
+    .toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'short' })
+    .replace(/ 1 /, ' 1er ');
   const initiale = reglages.prenom
     ? echapper([...reglages.prenom][0].toLocaleUpperCase('fr-FR'))
-    : icone(ICONE_PERSONNE, 24);
+    : icone(ICONE_PERSONNE, 22);
   return `
-    <header class="a-entete">
+    <header class="a-entete a-entre">
       <div class="a-bonjour">
-        <span class="a-date">${majuscule(formaterDateLongue(date))}</span>
+        <span class="a-date">${majuscule(jour)}</span>
         <h1>Salut${reglages.prenom ? ` <span>${echapper(reglages.prenom)}</span>` : ''}</h1>
       </div>
-      <a class="a-rond bouton-programme" href="#programme" aria-label="Voir le programme">${icone(ICONE_CALENDRIER, 22)}</a>
-      <a class="a-rond rond-profil" href="#reglages" aria-label="Ouvrir les réglages">${initiale}</a>
+      <a class="rond-profil" href="#reglages" aria-label="Ouvrir le profil et les réglages">${initiale}</a>
     </header>`;
 }
 
-// ---------- La séance (la carte la plus importante) ----------
+// ---------- Objectif du jour (on ne peut pas le toucher) ----------
 
-function carteSeance({ modele, etiquette }, duree) {
+function carteObjectif({ nom, valeur, unite, avant }) {
+  const ecart = avant === null ? 0 : arrondir(valeur - avant);
+  const part = avant === null || valeur <= 0 ? 0 : Math.min(1, avant / valeur);
+  const tour = 2 * Math.PI * 34;
   return `
-    <button type="button" class="a-bloc a-seance carte-seance" data-seance="${modele.id}" aria-label="GO : ${etiquette}, ${modele.nom}">
-      <span class="seance-etiquette">${etiquette}</span>
-      <span class="seance-titre">${modele.nom}</span>
-      <span class="a-seance-bas">
-        <span class="a-muscles">${modele.muscles.replaceAll(' · ', '<br>')}</span>
-        <span class="a-duree">${duree}</span>
-      </span>
-      <span class="a-go" aria-hidden="true">GO</span>
-    </button>`;
-}
-
-// ---------- Objectif du jour ----------
-
-function carteObjectif(modele, objectif) {
-  return `
-    <button type="button" class="a-bloc a-carte a-ligne carte-objectif" data-seance="${modele.id}" aria-label="Objectif du jour : ${objectif.valeur} ${objectif.complement}">
-      <span class="a-ligne-texte">
-        <span class="a-titre">Objectif</span>
-        <span class="a-sous-titre">${objectif.derniere}</span>
-      </span>
-      <span class="a-ligne-valeur">
-        <strong class="en-couleur">${objectif.valeur}</strong>
-        <span>${objectif.complement}</span>
-      </span>
-    </button>`;
-}
-
-// ---------- Ma semaine ----------
-
-// La phrase affichée seulement quand on touche un jour.
-function detailDuJour(jour) {
-  const nom = jour.estAujourdhui
-    ? 'Aujourd’hui'
-    : `${majuscule(jour.date.toLocaleDateString('fr-FR', { weekday: 'long' }))} ${jour.date.getDate()}`;
-  if (jour.etat === 'faite') {
-    return jour.faites.map((s) => {
-      const modele = PROGRAMME.find((p) => p.id === s.type);
-      return `<strong style="color: ${modele.couleur}">${modele.nom}</strong> faite en ${formaterDureeSeance(s.fin - s.debut)}`;
-    }).join('<br>');
-  }
-  if (jour.etat === 'ratee') return `${nom} : ${jour.prevue.nom} ratée`;
-  if (jour.etat === 'prevue') {
-    return `${nom} : <strong style="color: ${jour.prevue.couleur}">${jour.prevue.nom}</strong>`;
-  }
-  return `${nom} : repos`;
-}
-
-function pastilleJour(jour, index) {
-  // Couleur de la séance faite, sinon de la séance prévue ce jour-là.
-  const modele = jour.faites.length
-    ? PROGRAMME.find((p) => p.id === jour.faites.at(-1).type)
-    : jour.prevue;
-  const nomJour = jour.date.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric' });
-  return `
-    <button type="button" class="a-jour ${jour.etat}${jour.estAujourdhui ? ' aujourdhui' : ''}" data-jour="${index}" aria-pressed="false" aria-label="${nomJour}" style="--jour: ${modele?.couleur ?? '#8D91A0'}">
-      <span class="a-lettre">${'LMMJVSD'[index]}</span>
-      <span class="a-pastille">${jour.etat === 'faite' ? icone(ICONE_COCHE, 22, 3.2) : ''}</span>
-    </button>`;
-}
-
-function carteSemaine(jours, serie, mois) {
-  const faites = jours.reduce((total, jour) => total + jour.faites.length, 0);
-  return `
-    <section class="a-bloc a-carte a-semaine" aria-label="Ma semaine">
-      <div class="a-semaine-haut">
-        <span class="a-ligne-texte">
-          <span class="a-titre">Ma semaine</span>
-          ${serie > 1 ? `<span class="a-serie">${icone(ICONE_FLAMME, 18, 2.2)}${serie} d’affilée</span>` : ''}
-        </span>
-        <span class="a-compte">${faites}<small>/${PROGRAMME.length}</small></span>
+    <section class="a-objectif a-entre" aria-label="Objectif du jour : ${nom}, ${formaterNombre(valeur)} ${unites(valeur, unite)}">
+      <img class="a-barre" src="./barre.png" alt="" width="480" height="480">
+      <p class="a-surtitre">${icone(ICONE_FLAMME, 15, 2.2)}Objectif du jour</p>
+      <p class="a-exercice">${nom}</p>
+      <div class="a-objectif-bas">
+        <div>
+          <p class="a-nombre"><span data-compte="${valeur}">${formaterNombre(valeur)}</span><small>${unites(valeur, unite)}</small></p>
+          <p class="a-avant">${avant === null ? 'Première fois' : `Dernière fois : <strong>${formaterNombre(avant)} ${unites(avant, unite)}</strong>`}</p>
+        </div>
+        <div class="a-anneau">
+          <svg aria-hidden="true" viewBox="0 0 80 80">
+            <circle class="piste" cx="40" cy="40" r="34"/>
+            ${part > 0 ? `<circle class="rempli" cx="40" cy="40" r="34" stroke-dasharray="${tour.toFixed(1)}" style="stroke-dashoffset: ${(tour * (1 - part)).toFixed(1)}; --tour: ${tour.toFixed(1)}"/>` : ''}
+          </svg>
+          ${ecart > 0 ? `<span class="a-badge">+${formaterNombre(ecart)} ${unites(ecart, unite)}</span>` : ''}
+        </div>
       </div>
-      <div class="a-jours">${jours.map(pastilleJour).join('')}</div>
-      <p class="a-detail" role="status"></p>
-      <a class="a-mois carte-mois" href="#historique" aria-label="${mois.titre} : ${mois.faites} sur ${mois.prevues}">
-        <span>${mois.titre}</span>
-        <span><strong>${mois.faites} / ${mois.prevues}</strong>${icone(ICONE_CHEVRON, 18, 2.4)}</span>
-      </a>
     </section>`;
 }
 
-// ---------- Poids du corps ----------
+// ---------- La phrase du jour sur la photo ----------
 
-function cartePoids({ valeur, texte }) {
+function blocPhrase([debut, fin]) {
   return `
-    <a class="a-bloc a-carte a-ligne carte-poids" href="#progres">
-      <span class="a-ligne-texte">
-        <span class="a-titre">Poids</span>
-        <span class="a-sous-titre">${texte}</span>
-      </span>
-      <span class="a-ligne-valeur"><strong>${valeur}</strong></span>
-    </a>`;
-}
-
-// ---------- Les exercices ----------
-
-function ligneExercice(exercice, index, cEstAujourdhui) {
-  return `
-    <li>
-      <button type="button" class="a-exercice" data-exercice="${index}" aria-expanded="false">
-        <span class="a-numero">${index + 1}</span>
-        <span class="a-exercice-nom">${exercice.nom}</span>
-        <span class="a-series">${exercice.series} × ${exercice.reps}</span>
-      </button>
-      <dl class="a-exercice-detail" hidden>
-        <div><dt>Dernière fois</dt><dd>${exercice.derniere}</dd></div>
-        <div class="prevu"><dt>${cEstAujourdhui ? 'Aujourd’hui' : 'À faire'}</dt><dd>${exercice.prochaine}</dd></div>
-      </dl>
-    </li>`;
-}
-
-function carteExercices(exercices, cEstAujourdhui) {
-  return `
-    <section class="a-bloc a-carte a-exercices" aria-label="Les exercices">
-      <h2 class="a-titre">Les exercices</h2>
-      <ul>${exercices.map((e, i) => ligneExercice(e, i, cEstAujourdhui)).join('')}</ul>
+    <section class="a-motivation a-entre" aria-label="Phrase du jour">
+      <img src="./athlete.jpg" alt="" width="1024" height="1280">
+      <span class="a-voile"></span>
+      <blockquote>${debut} <span>${fin}</span></blockquote>
     </section>`;
+}
+
+// ---------- La séance (sans la liste des exercices) ----------
+
+function blocSeance({ modele, titre, jour }, duree) {
+  const bouton = titre === 'Séance en cours' ? 'Reprendre la séance' : 'Commencer la séance';
+  return `
+    <section class="a-seance a-entre" aria-label="${titre}">
+      <div class="a-seance-haut">
+        <h2>${titre}</h2>
+        <span class="a-seance-nom">${modele.nom}</span>
+      </div>
+      <p class="a-infos">
+        <span>${icone(ICONE_HALTERE, 15)}${modele.muscles.replaceAll(' · ', ' / ')}</span>
+        <span>${icone(ICONE_HORLOGE, 15)}${duree}</span>
+        ${jour ? `<span>${icone(ICONE_CALENDRIER, 15)}${majuscule(jour)}</span>` : ''}
+      </p>
+      <button type="button" class="a-commencer" data-seance="${modele.id}">${LECTURE}${bouton}</button>
+    </section>`;
+}
+
+// Le gros chiffre monte de 0 à sa valeur en 1,2 s.
+function animerCompte(element) {
+  if (!element || mouvementReduit()) return () => {};
+  const cible = Number(element.dataset.compte);
+  const decimales = Number.isInteger(cible) ? 0 : 1;
+  const depart = performance.now();
+  let image = 0;
+  const finir = () => {
+    cancelAnimationFrame(image);
+    element.textContent = formaterNombre(cible);
+  };
+  const avancer = (maintenant) => {
+    const part = Math.min(1, Math.max(0, (maintenant - depart) / 1200));
+    element.textContent = formaterNombre(Number((cible * (1 - (1 - part) ** 3)).toFixed(decimales)));
+    if (part < 1) image = requestAnimationFrame(avancer);
+    else finir();
+  };
+  image = requestAnimationFrame(avancer);
+  // Sécurité : la bonne valeur s'affiche même si l'animation est interrompue.
+  const secours = setTimeout(finir, 1500);
+  return () => { clearTimeout(secours); finir(); };
 }
 
 // ---------- L'écran ----------
 
 export async function afficherAccueil(ecran, parametre, estActuel) {
-  const [reglages, seances, pesees, enCours] = await Promise.all([
-    lireReglages(), listerSeances(), listerPesees(), lireSeanceEnCours(),
+  const [reglages, seances, enCours] = await Promise.all([
+    lireReglages(), listerSeances(), lireSeanceEnCours(),
   ]);
   if (!estActuel()) return null;
 
   const maintenant = new Date();
   const aAfficher = seanceAAfficher(maintenant, seances, enCours);
-  const { modele, etiquette } = aAfficher;
-  const jours = joursDeLaSemaine(maintenant, seances);
+  const { modele } = aAfficher;
 
-  // La couleur de l'Accueil est celle de la séance montrée.
-  // Une seule phrase par jour : elle change toute seule le lendemain.
   ecran.innerHTML = `
-    <div class="accueil" style="--couleur: ${modele.couleur}; --teinte: ${modele.teinte}">
+    <div class="accueil">
       ${entete(reglages, maintenant)}
       <p class="message" role="alert"></p>
-      <p class="a-bloc phrase">${PHRASES[indexPhrase(maintenant, PHRASES.length)]}</p>
-      ${carteSeance(aAfficher, dureeEstimee(modele, seances))}
-      ${carteObjectif(modele, objectifDuJour(modele, seances, reglages))}
-      ${carteSemaine(jours, serieEnCours(maintenant, seances), bilanDuMois(maintenant, seances))}
-      ${cartePoids(resumePoids(pesees))}
-      ${carteExercices(apercuExercices(modele, seances, reglages), etiquette === 'Séance du jour')}
+      ${carteObjectif(objectifDuJour(modele, seances, reglages))}
+      ${blocPhrase(PHRASES[indexPhrase(maintenant, PHRASES.length)])}
+      ${blocSeance(aAfficher, dureeEstimee(modele, seances))}
     </div>`;
 
   const racine = ecran.firstElementChild;
+  const arreterCompte = animerCompte(racine.querySelector('[data-compte]'));
+
   racine.addEventListener('click', (evenement) => {
-    // Toucher un jour affiche ce qui s'y est passé ; le retoucher le cache.
-    const jour = evenement.target.closest('[data-jour]');
-    if (jour) {
-      const ouvrir = jour.getAttribute('aria-pressed') !== 'true';
-      racine.querySelectorAll('[data-jour]').forEach((b) => b.setAttribute('aria-pressed', b === jour && ouvrir));
-      racine.querySelector('.a-detail').innerHTML = ouvrir ? detailDuJour(jours[Number(jour.dataset.jour)]) : '';
-      return;
-    }
-
-    // Toucher un exercice l'ouvre (un seul à la fois).
-    const exercice = evenement.target.closest('[data-exercice]');
-    if (exercice) {
-      const ouvrir = exercice.getAttribute('aria-expanded') !== 'true';
-      racine.querySelectorAll('[data-exercice]').forEach((b) => {
-        const celui = b === exercice && ouvrir;
-        b.setAttribute('aria-expanded', celui);
-        b.nextElementSibling.hidden = !celui;
-      });
-      return;
-    }
-
     const bouton = evenement.target.closest('[data-seance]');
-    if (bouton) {
-      demarrerSeance(bouton.dataset.seance).catch((erreur) => {
-        console.error(erreur);
-        racine.querySelector('.message').textContent = 'Impossible d’accéder à l’enregistrement du téléphone.';
-      });
-    }
+    if (!bouton) return;
+    demarrerSeance(bouton.dataset.seance).catch((erreur) => {
+      console.error(erreur);
+      racine.querySelector('.message').textContent = 'Impossible d’accéder à l’enregistrement du téléphone.';
+    });
   });
 
   // L'iPhone garde l'appli ouverte : au changement de jour, on redessine.
@@ -226,5 +158,8 @@ export async function afficherAccueil(ecran, parametre, estActuel) {
     }
   };
   document.addEventListener('visibilitychange', auRetour);
-  return () => document.removeEventListener('visibilitychange', auRetour);
+  return () => {
+    arreterCompte();
+    document.removeEventListener('visibilitychange', auRetour);
+  };
 }

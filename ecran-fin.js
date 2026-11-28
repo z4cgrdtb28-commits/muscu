@@ -30,7 +30,7 @@ export async function afficherFin(ecran, id, estActuel) {
   });
 
   ecran.innerHTML = `
-    <div class="fin" style="--couleur: ${modele.couleur}; --teinte: ${modele.teinte}">
+    <div class="fin">
       <header class="fin-entete">
         ${icone('M20 6L9 17l-5-5', 44, 2.2)}
         <h1>Séance terminée</h1>
@@ -48,7 +48,7 @@ export async function afficherFin(ecran, id, estActuel) {
         </section>
 
         <div class="fin-bas">
-          <p>Prochaine séance : <strong style="color: ${suivante.seance.couleur}">${suivante.quand} · ${suivante.seance.nom}</strong></p>
+          <p>Prochaine séance : <strong style="color: var(--accent)">${suivante.quand} · ${suivante.seance.nom}</strong></p>
           <a class="bouton-suivant" href="#accueil">Retour à l’accueil</a>
         </div>
       </div>

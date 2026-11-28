@@ -8,17 +8,15 @@ import { afficherFin } from './ecran-fin.js';
 import { lireSeanceEnCours } from './base-de-donnees.js';
 import { fermerFeuille } from './feuille.js';
 import { surveillerHauteur } from './hauteur.js';
+import { sensDuPassage, passerA } from './navigation.js';
 
 surveillerHauteur();
-
-const VERSION_AFFICHEE = 'Version de l’étape 4';
 
 // Provisoire : écran affiché tant que la vraie page n'est pas construite.
 function ecranEnAttente(titre, etape) {
   return (ecran) => {
     ecran.innerHTML = `
       <header class="entete">
-        <span class="surtitre">${VERSION_AFFICHEE}</span>
         <h1 class="titre">${titre}</h1>
       </header>
       <p class="carte-attente">Cet écran arrive à l’étape ${etape}.</p>`;
@@ -28,7 +26,7 @@ function ecranEnAttente(titre, etape) {
 // Les 4 écrans du menu.
 const ONGLETS = {
   accueil: { nom: 'Accueil', afficher: afficherAccueil },
-  programme: { nom: 'Programme', afficher: afficherProgramme },
+  programme: { nom: 'Séances', afficher: afficherProgramme },
   historique: { nom: 'Historique', afficher: ecranEnAttente('Historique', 5) },
   progres: { nom: 'Progrès', afficher: ecranEnAttente('Progrès', 6) },
 };
@@ -40,18 +38,23 @@ const PLEIN_ECRAN = {
   fin: { nom: 'Fin de séance', afficher: afficherFin },
 };
 
+// Le menu n'est créé qu'une fois ; ensuite on change seulement l'onglet actif.
 function afficherMenu(actif) {
-  document.getElementById('menu').innerHTML = Object.entries(ONGLETS)
-    .map(([cle, { nom }]) => {
-      const estActif = cle === actif;
-      const attributs = estActif ? 'aria-current="page"' : `aria-label="${nom}"`;
-      return `<a class="onglet" href="#${cle}" ${attributs}>${icone(ICONES_MENU[cle], estActif ? 20 : 22)}${estActif ? nom : ''}</a>`;
-    })
-    .join('');
+  const menu = document.getElementById('menu');
+  if (!menu.firstElementChild) {
+    menu.innerHTML = Object.entries(ONGLETS)
+      .map(([cle, { nom }]) => `<a class="onglet" href="#${cle}" data-onglet="${cle}">${icone(ICONES_MENU[cle], 22)}<span>${nom}</span></a>`)
+      .join('');
+  }
+  menu.querySelectorAll('[data-onglet]').forEach((lien) => {
+    if (lien.dataset.onglet === actif) lien.setAttribute('aria-current', 'page');
+    else lien.removeAttribute('aria-current');
+  });
 }
 
 let nettoyage = null; // ce qu'il faut arrêter en quittant l'écran affiché
 let tour = 0; // numéro de l'affichage demandé
+let cleAffichee = null;
 
 // L'adresse se termine par #programme, #seance, #fin=123… selon l'écran.
 async function afficherEcran() {
@@ -68,26 +71,41 @@ async function afficherEcran() {
   const cle = pleinEcran || Object.hasOwn(ONGLETS, demande) ? demande : 'accueil';
   const page = pleinEcran ? PLEIN_ECRAN[cle] : ONGLETS[cle];
 
-  // Un élément tout neuf à chaque fois : aucun ancien réglage ne reste.
-  const ancien = document.getElementById('ecran');
-  const ecran = ancien.cloneNode(false);
-  ancien.replaceWith(ecran);
+  // Pas d'animation à l'ouverture, ni quand on redessine le même écran.
+  const sens = cleAffichee && cleAffichee !== cle ? sensDuPassage(cleAffichee, cle) : null;
+  cleAffichee = cle;
 
-  document.getElementById('app').classList.toggle('plein-ecran', pleinEcran);
-  if (!pleinEcran) afficherMenu(cle);
-  document.title = `Muscu · ${page.nom}`;
+  await passerA(sens, async (classeEntree) => {
+    if (!estActuel()) return;
+    // Un élément tout neuf à chaque fois : aucun ancien réglage ne reste.
+    const ancien = document.getElementById('ecran');
+    const ecran = ancien.cloneNode(false);
+    ecran.className = classeEntree ?? '';
+    ancien.replaceWith(ecran);
 
-  try {
-    const aArreter = await page.afficher(ecran, parametre, estActuel);
-    if (typeof aArreter !== 'function') return;
-    if (estActuel()) nettoyage = aArreter;
-    else aArreter();
-  } catch (erreur) {
-    console.error(erreur);
-    if (estActuel()) {
-      ecran.insertAdjacentHTML('beforeend', '<p class="message" role="alert">Un problème est survenu. Ferme complètement l’appli puis rouvre-la.</p>');
+    // Le flou sous l'heure n'apparaît que lorsqu'on fait défiler.
+    const voileHaut = document.querySelector('.barre-haut');
+    voileHaut.classList.remove('visible');
+    ecran.addEventListener('scroll', () => {
+      voileHaut.classList.toggle('visible', ecran.scrollTop > 6);
+    }, { passive: true });
+
+    document.getElementById('app').classList.toggle('plein-ecran', pleinEcran);
+    if (!pleinEcran) afficherMenu(cle);
+    document.title = `Muscu · ${page.nom}`;
+
+    try {
+      const aArreter = await page.afficher(ecran, parametre, estActuel);
+      if (typeof aArreter !== 'function') return;
+      if (estActuel()) nettoyage = aArreter;
+      else aArreter();
+    } catch (erreur) {
+      console.error(erreur);
+      if (estActuel()) {
+        ecran.insertAdjacentHTML('beforeend', '<p class="message" role="alert">Un problème est survenu. Ferme complètement l’appli puis rouvre-la.</p>');
+      }
     }
-  }
+  });
 }
 
 // Si l'iPhone a fermé l'appli en pleine séance, on y retourne directement.

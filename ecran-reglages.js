@@ -112,7 +112,7 @@ export async function afficherReglages(ecran, parametre, estActuel) {
         <p>Les kg ajoutés quand tu réussis le haut de la fourchette.</p>
         ${PROGRAMME.map((seance) => `
           <details data-liste="${seance.id}" ${ouverts.has(seance.id) ? 'open' : ''}>
-            <summary><span class="pastille" style="background: ${seance.couleur}"></span>${seance.nom}</summary>
+            <summary><span class="pastille"></span>${seance.nom}</summary>
             <ul>${lignes(seance)}</ul>
           </details>`).join('')}
       </section>`;
@@ -159,7 +159,7 @@ export async function afficherReglages(ecran, parametre, estActuel) {
         ${carteCycle()}
         ${cartePaliers()}
         ${carteDonnees()}
-        <p class="carte-mesures">Affichage (version 8) : ${mesuresAffichage()}</p>
+        <p class="carte-mesures">Affichage (version 9) : ${mesuresAffichage()}</p>
       </div>`;
     trouver('.reglages-corps').scrollTop = defilement;
     racine.querySelectorAll('details').forEach((liste) => {

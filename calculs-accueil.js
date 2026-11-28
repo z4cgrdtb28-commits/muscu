@@ -2,7 +2,7 @@
 import { PROGRAMME, prochaineSeance } from './programme.js';
 import { proposer, dernierPassage, poidsPrincipal } from './progression.js';
 import { palierPour } from './reglages.js';
-import { arrondir, formaterNombre, dateLocale, dateDepuisTexte } from './formats.js';
+import { arrondir, formaterNombre, dateLocale } from './formats.js';
 
 // Numéro du jour, sans se faire piéger par le changement d'heure.
 const numeroDuJour = (date) => Math.round(
@@ -17,18 +17,18 @@ export function indexPhrase(date, nombre = 7) {
   return ((ecart % nombre) + nombre) % nombre;
 }
 
-// ---------- Grande carte : quelle séance montrer ? ----------
+// ---------- Quelle séance montrer ? ----------
 
 export function seanceAAfficher(date, seances, enCours) {
   if (enCours) {
-    return { modele: PROGRAMME.find((s) => s.id === enCours.type), etiquette: 'Séance en cours' };
+    return { modele: PROGRAMME.find((s) => s.id === enCours.type), titre: 'Séance en cours', jour: null };
   }
   const dejaFaite = seances.some((s) => s.date === dateLocale(date));
   const duJour = PROGRAMME.find((s) => s.jour === date.getDay());
-  if (duJour && !dejaFaite) return { modele: duJour, etiquette: 'Séance du jour' };
+  if (duJour && !dejaFaite) return { modele: duJour, titre: 'Séance du jour', jour: null };
 
   const { seance, quand } = prochaineSeance(date);
-  return { modele: seance, etiquette: `Prochaine séance · ${quand}` };
+  return { modele: seance, titre: 'Prochaine séance', jour: quand };
 }
 
 // "~1 h 15" : la moyenne de tes 3 dernières séances de ce type.
@@ -47,51 +47,21 @@ export function dureeEstimee(modele, seances) {
   return `~${Math.floor(minutes / 60)} h ${String(minutes % 60).padStart(2, '0')}`;
 }
 
-// ---------- Compteur du mois ----------
-
-export function bilanDuMois(date, seances) {
-  // Le 1er du mois, on montre le bilan du mois qui vient de finir.
-  const estBilan = date.getDate() === 1;
-  const reference = estBilan
-    ? new Date(date.getFullYear(), date.getMonth(), 0)
-    : date;
-  const annee = reference.getFullYear();
-  const mois = reference.getMonth();
-  const nomMois = reference.toLocaleDateString('fr-FR', { month: 'long' });
-  const prefixe = dateLocale(new Date(annee, mois, 1)).slice(0, 7);
-  const duMois = seances.filter((s) => s.date.startsWith(prefixe));
-
-  // Les jours d'entraînement prévus dans ce mois.
-  const nombreJours = new Date(annee, mois + 1, 0).getDate();
-  let prevues = 0;
-  for (let jour = 1; jour <= nombreJours; jour += 1) {
-    const jourSemaineJs = new Date(annee, mois, jour).getDay();
-    if (PROGRAMME.some((s) => s.jour === jourSemaineJs)) prevues += 1;
-  }
-
-  let titre = 'Séances ce mois';
-  if (estBilan) titre = /^[aeiouéè]/i.test(nomMois) ? `Bilan d’${nomMois}` : `Bilan de ${nomMois}`;
-  return { titre, faites: duMois.length, prevues };
-}
-
 // ---------- Objectif du jour : le premier exercice de la séance ----------
+// Renvoie : le nom, le nombre visé, son unité, et la dernière fois.
 
 export function objectifDuJour(modele, seances, reglages) {
   const exercice = modele.exercices[0];
   const derniere = dernierPassage(seances, exercice.nom);
-  const palier = palierPour(exercice, reglages);
-  const proposition = proposer(exercice, derniere, palier);
+  const proposition = proposer(exercice, derniere, palierPour(exercice, reglages));
   const auPoidsDuCorps = exercice.materiel === 'corps';
   const repsVisees = Math.min(...proposition.reps);
-  const kg = (nombre) => `${formaterNombre(nombre)} kg`;
-  const reps = (nombre) => `${nombre} rep${nombre > 1 ? 's' : ''}`;
-  const complement = exercice.texteObjectif;
+  const nom = exercice.nom;
 
   if (!derniere) {
+    const enKilos = proposition.poids > 0;
     return {
-      derniere: 'Première fois',
-      valeur: proposition.poids > 0 ? kg(proposition.poids) : reps(repsVisees),
-      complement,
+      nom, valeur: enKilos ? proposition.poids : repsVisees, unite: enKilos ? 'kg' : 'reps', avant: null,
     };
   }
 
@@ -99,37 +69,17 @@ export function objectifDuJour(modele, seances, reglages) {
   // La charge augmente : c'est elle, l'objectif.
   if (arrondir(proposition.poids - ancienPoids) > 0) {
     return {
-      derniere: `Dernière fois : ${kg(ancienPoids)}${auPoidsDuCorps ? ' de lest' : ''}`,
-      valeur: kg(proposition.poids),
-      complement: auPoidsDuCorps ? `de lest ${complement}` : complement,
+      nom: auPoidsDuCorps ? `${nom} · lest` : nom,
+      valeur: proposition.poids,
+      unite: 'kg',
+      avant: ancienPoids,
     };
   }
-  // Sinon : une rep de plus sur la série la plus faible.
+  // Sinon : une rep de plus sur la série la plus faible, au même poids.
   return {
-    derniere: `Dernière fois : ${reps(Math.min(...derniere.map((s) => s.reps)))}`,
-    valeur: reps(repsVisees),
-    complement,
+    nom: proposition.poids > 0 ? `${nom} · ${formaterNombre(proposition.poids)} kg` : nom,
+    valeur: repsVisees,
+    unite: 'reps',
+    avant: Math.min(...derniere.map((s) => s.reps)),
   };
-}
-
-// ---------- Poids du corps ----------
-
-export function resumePoids(pesees) {
-  const derniere = pesees.at(-1);
-  if (!derniere) return { valeur: '—', texte: 'Aucune pesée' };
-
-  const valeur = `${formaterNombre(derniere.kg)} kg`;
-  const precedente = pesees.at(-2);
-  if (!precedente) return { valeur, texte: 'Premier poids' };
-
-  const ecart = arrondir(derniere.kg - precedente.kg);
-  const avant = dateDepuisTexte(precedente.date);
-  const jours = numeroDuJour(dateDepuisTexte(derniere.date)) - numeroDuJour(avant);
-  // "ce mois" seulement si les deux pesées sont espacées d'environ un mois.
-  const depuis = jours >= 25 && jours <= 35
-    ? 'ce mois'
-    : `depuis le ${avant.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' }).replace(/^1 /, '1er ')}`;
-  const signe = ecart > 0 ? '+' : '−';
-  const texte = ecart === 0 ? `Stable ${depuis}` : `${signe}${formaterNombre(Math.abs(ecart))} kg ${depuis}`;
-  return { valeur, texte };
 }
