@@ -31,7 +31,7 @@ export function dernierPassage(seances, nomExercice, avant = Infinity) {
 }
 
 // Le poids et les reps proposés pour aujourd'hui.
-export function proposer(exercice, derniere) {
+export function proposer(exercice, derniere, palier = PALIERS[exercice.materiel]) {
   const { bas, haut } = bornes(exercice.reps);
   const numeros = Array.from({ length: exercice.series }, (_, i) => i);
 
@@ -45,7 +45,7 @@ export function proposer(exercice, derniere) {
 
   // Haut de la fourchette partout : un palier de plus, on repart du bas.
   if (reussi) {
-    return { poids: arrondir(poids + PALIERS[exercice.materiel]), reps: numeros.map(() => bas) };
+    return { poids: arrondir(poids + palier), reps: numeros.map(() => bas) };
   }
 
   // Sinon : même poids, 1 rep de plus sur chaque série (sans dépasser le haut).

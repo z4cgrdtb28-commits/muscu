@@ -24,6 +24,8 @@ export async function afficherSeance(ecran, parametre, estActuel) {
   const racine = ecran.firstElementChild;
 
   const exerciceAffiche = () => seance.exercices[seance.index];
+  // (Une séance commencée avec l'ancienne version n'a pas de palier noté.)
+  const palierDe = (exercice) => exercice.palier ?? PALIERS[exercice.materiel];
   const trouver = (selecteur) => racine.querySelector(selecteur);
 
   async function sauver() {
@@ -43,7 +45,7 @@ export async function afficherSeance(ecran, parametre, estActuel) {
     const exercice = exerciceAffiche();
     const total = seance.exercices.length;
     const dernier = seance.index === total - 1;
-    const palier = formaterNombre(PALIERS[exercice.materiel]);
+    const palier = formaterNombre(palierDe(exercice));
     const materiel = MATERIELS[exercice.materiel];
 
     racine.innerHTML = `
@@ -288,7 +290,7 @@ export async function afficherSeance(ecran, parametre, estActuel) {
     if (action === 'aller') { allerA(index); return; }
     if (action === 'suivant') { suivant(); return; }
 
-    if (action === 'poids') exercice.poids = Math.min(999, Math.max(0, arrondir(exercice.poids + sens * PALIERS[exercice.materiel])));
+    if (action === 'poids') exercice.poids = Math.min(999, Math.max(0, arrondir(exercice.poids + sens * palierDe(exercice))));
     if (action === 'reps') exercice.sets[index].reps = Math.min(999, Math.max(0, exercice.sets[index].reps + sens));
     if (action === 'valider') basculerSerie(index);
     if (action === 'passer' && seance.repos) Object.assign(seance.repos, { fin: Date.now(), signale: true });

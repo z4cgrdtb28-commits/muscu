@@ -3,7 +3,7 @@ import { PROGRAMME, prochaineSeance } from './programme.js';
 import { icone } from './icones.js';
 import { listerSeances } from './base-de-donnees.js';
 import { dernierPassage, comparer } from './progression.js';
-import { formaterDureeSeance, formaterDateLongue } from './formats.js';
+import { formaterDureeSeance, formaterDateLongue, echapper } from './formats.js';
 
 export async function afficherFin(ecran, id, estActuel) {
   const historique = await listerSeances();
@@ -26,7 +26,7 @@ export async function afficherFin(ecran, id, estActuel) {
   const lignes = exercices.map((nom) => {
     const series = seance.series.filter((serie) => serie.exercice === nom);
     const ecart = comparer(series, dernierPassage(historique, nom, seance.debut));
-    return `<li><span>${nom}</span><span class="ecart ${ecart.sens}">${ecart.texte}</span></li>`;
+    return `<li><span>${echapper(nom)}</span><span class="ecart ${ecart.sens}">${ecart.texte}</span></li>`;
   });
 
   ecran.innerHTML = `

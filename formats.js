@@ -25,6 +25,23 @@ export function dateLocale(date) {
   return `${date.getFullYear()}-${deux(date.getMonth() + 1)}-${deux(date.getDate())}`;
 }
 
+// "2026-11-30" redevient une date du téléphone.
+export function dateDepuisTexte(texte) {
+  const [annee, mois, jour] = texte.split('-').map(Number);
+  return new Date(annee, mois - 1, jour);
+}
+
+// Vrai seulement pour une date qui existe, au format "2026-11-30".
+export const estUneDate = (texte) =>
+  typeof texte === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(texte)
+  && dateLocale(dateDepuisTexte(texte)) === texte;
+
+// Rend un texte sans danger avant de l'afficher dans la page.
+export const echapper = (texte) => String(texte).replace(
+  /[&<>"']/g,
+  (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c],
+);
+
 // "lundi 30 novembre" (et "mardi 1er décembre").
 export function formaterDateLongue(date) {
   return date

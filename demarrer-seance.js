@@ -2,6 +2,7 @@
 import { PROGRAMME } from './programme.js';
 import { lireSeanceEnCours, enregistrerSeanceEnCours, listerSeances } from './base-de-donnees.js';
 import { creerSeance } from './seance.js';
+import { lireReglages } from './reglages.js';
 import { demander } from './feuille.js';
 
 let occupe = false; // évite de lancer deux fois sur un double appui
@@ -12,7 +13,8 @@ export async function demarrerSeance(type) {
   try {
     const enCours = await lireSeanceEnCours();
     if (!enCours) {
-      await enregistrerSeanceEnCours(creerSeance(type, await listerSeances()));
+      const seance = creerSeance(type, await listerSeances(), new Date(), await lireReglages());
+      await enregistrerSeanceEnCours(seance);
     } else if (enCours.type !== type) {
       const nom = PROGRAMME.find((s) => s.id === enCours.type).nom;
       const reponse = await demander({

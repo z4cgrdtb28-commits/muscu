@@ -1,10 +1,14 @@
 // L'ENREGISTREMENT SUR LE TÉLÉPHONE (IndexedDB).
-// Deux "tiroirs" :
+// Trois "tiroirs" :
 //   - seances : les séances terminées, chacune avec ses séries ;
-//   - divers  : la séance en cours, sauvegardée à chaque appui.
+//   - pesees  : une ligne par pesée (la date sert d'étiquette) ;
+//   - divers  : la séance en cours et les réglages.
+// Pour ajouter un tiroir : augmenter VERSION_BASE. Ne jamais en supprimer
+// un ici, les données du téléphone seraient perdues.
 const NOM = 'muscu';
-const VERSION_BASE = 1;
+const VERSION_BASE = 2;
 const CLE_EN_COURS = 'seanceEnCours';
+const CLE_REGLAGES = 'reglages';
 
 let connexion = null;
 
@@ -15,6 +19,7 @@ function ouvrir() {
       const base = demande.result;
       if (!base.objectStoreNames.contains('seances')) base.createObjectStore('seances', { keyPath: 'id' });
       if (!base.objectStoreNames.contains('divers')) base.createObjectStore('divers', { keyPath: 'cle' });
+      if (!base.objectStoreNames.contains('pesees')) base.createObjectStore('pesees', { keyPath: 'date' });
     };
     demande.onsuccess = () => {
       const base = demande.result;
@@ -70,4 +75,58 @@ export function terminerSeance(seanceTerminee) {
 export async function listerSeances() {
   const seances = await operation(['seances'], 'readonly', (tiroir) => tiroir('seances').getAll());
   return seances.sort((a, b) => a.debut - b.debut);
+}
+
+// Les pesées, de la plus ancienne à la plus récente.
+export async function listerPesees() {
+  const pesees = await operation(['pesees'], 'readonly', (tiroir) => tiroir('pesees').getAll());
+  return pesees.sort((a, b) => a.date.localeCompare(b.date));
+}
+
+export function enregistrerPesee(pesee) {
+  return operation(['pesees'], 'readwrite', (tiroir) => {
+    tiroir('pesees').put(pesee);
+  });
+}
+
+export async function lireReglagesBruts() {
+  const ligne = await operation(['divers'], 'readonly', (tiroir) => tiroir('divers').get(CLE_REGLAGES));
+  return ligne?.valeur ?? null;
+}
+
+export function enregistrerReglages(valeur) {
+  return operation(['divers'], 'readwrite', (tiroir) => {
+    tiroir('divers').put({ cle: CLE_REGLAGES, valeur });
+  });
+}
+
+// Efface les séances (y compris celle en cours) et les pesées.
+// Les réglages sont gardés.
+export function effacerSeancesEtPesees() {
+  return operation(['seances', 'pesees', 'divers'], 'readwrite', (tiroir) => {
+    tiroir('seances').clear();
+    tiroir('pesees').clear();
+    tiroir('divers').delete(CLE_EN_COURS);
+  });
+}
+
+// Ajoute des séances et des pesées (données d'exemple).
+export function ajouterDonnees({ seances, pesees }) {
+  return operation(['seances', 'pesees'], 'readwrite', (tiroir) => {
+    seances.forEach((seance) => tiroir('seances').put(seance));
+    pesees.forEach((pesee) => tiroir('pesees').put(pesee));
+  });
+}
+
+// Import d'une sauvegarde : tout est remplacé EN UNE SEULE FOIS.
+// En cas de problème, les anciennes données restent intactes.
+export function remplacerDonnees({ seances, pesees, reglages }) {
+  return operation(['seances', 'pesees', 'divers'], 'readwrite', (tiroir) => {
+    tiroir('seances').clear();
+    tiroir('pesees').clear();
+    tiroir('divers').delete(CLE_EN_COURS);
+    seances.forEach((seance) => tiroir('seances').put(seance));
+    pesees.forEach((pesee) => tiroir('pesees').put(pesee));
+    tiroir('divers').put({ cle: CLE_REGLAGES, valeur: reglages });
+  });
 }

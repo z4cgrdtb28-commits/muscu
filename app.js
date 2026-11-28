@@ -1,6 +1,9 @@
 // Point de départ de l'appli : le menu et le changement d'écran.
-import { PROGRAMME } from './programme.js';
-import { ICONES_MENU, icone } from './icones.js';
+import { PROGRAMME, seanceDuJourOuSuivante } from './programme.js';
+import { ICONES_MENU, ICONE_PERSONNE, icone } from './icones.js';
+import { afficherReglages } from './ecran-reglages.js';
+import { lireReglages } from './reglages.js';
+import { formaterDateLongue, echapper } from './formats.js';
 import { afficherProgramme } from './ecran-programme.js';
 import { afficherSeance } from './ecran-seance.js';
 import { afficherFin } from './ecran-fin.js';
@@ -8,23 +11,42 @@ import { lireSeanceEnCours } from './base-de-donnees.js';
 import { demarrerSeance } from './demarrer-seance.js';
 import { fermerFeuille } from './feuille.js';
 
+const VERSION_AFFICHEE = 'Version de l’étape 3';
+
 // Provisoire : écran affiché tant que la vraie page n'est pas construite.
 function ecranEnAttente(titre, etape) {
   return (ecran) => {
     ecran.innerHTML = `
       <header class="entete">
-        <span class="surtitre">Version de l’étape 2</span>
+        <span class="surtitre">${VERSION_AFFICHEE}</span>
         <h1 class="titre">${titre}</h1>
       </header>
       <p class="carte-attente">Cet écran arrive à l’étape ${etape}.</p>`;
   };
 }
 
-// L'accueil provisoire permet quand même de reprendre une séance.
+// L'accueil provisoire : le haut de la maquette (avec le rond qui ouvre les
+// Réglages), et le bouton pour reprendre une séance.
 async function afficherAccueil(ecran, parametre, estActuel) {
-  ecranEnAttente('Accueil', 4)(ecran);
-  const enCours = await lireSeanceEnCours();
-  if (!estActuel() || !enCours) return;
+  const [enCours, reglages] = await Promise.all([lireSeanceEnCours(), lireReglages()]);
+  if (!estActuel()) return;
+
+  const date = formaterDateLongue(new Date());
+  const initiale = reglages.prenom
+    ? echapper([...reglages.prenom][0].toLocaleUpperCase('fr-FR'))
+    : icone(ICONE_PERSONNE, 22);
+
+  ecran.innerHTML = `
+    <header class="entete-accueil">
+      <a class="rond-profil" href="#reglages" aria-label="Ouvrir les réglages" style="--couleur: ${seanceDuJourOuSuivante().couleur}">${initiale}</a>
+      <div>
+        <span class="salut">${reglages.prenom ? `Salut ${echapper(reglages.prenom)}` : 'Salut'}</span>
+        <span class="date">${date.charAt(0).toUpperCase()}${date.slice(1)}</span>
+      </div>
+    </header>
+    <p class="carte-attente">${VERSION_AFFICHEE}. Le reste de l’Accueil arrive à l’étape 4.<br>Touche le rond en haut pour ouvrir les Réglages.</p>`;
+
+  if (!enCours) return;
   const modele = PROGRAMME.find((s) => s.id === enCours.type);
   const bouton = document.createElement('button');
   bouton.type = 'button';
@@ -45,6 +67,7 @@ const ONGLETS = {
 
 // Les écrans en plein écran, sans menu.
 const PLEIN_ECRAN = {
+  reglages: { nom: 'Réglages', afficher: afficherReglages },
   seance: { nom: 'Séance', afficher: afficherSeance },
   fin: { nom: 'Fin de séance', afficher: afficherFin },
 };

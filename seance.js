@@ -2,12 +2,13 @@
 import { PROGRAMME } from './programme.js';
 import { proposer, dernierPassage } from './progression.js';
 import { dateLocale } from './formats.js';
+import { palierPour } from './reglages.js';
 
 // Au-delà de ce délai après la dernière série, on considère que la séance
 // s'est arrêtée à cette dernière série (utile après "Reprendre plus tard").
 const DELAI_OUBLI = 30 * 60 * 1000;
 
-export function creerSeance(type, historique, maintenant = new Date()) {
+export function creerSeance(type, historique, maintenant = new Date(), reglages = null) {
   const modele = PROGRAMME.find((seance) => seance.id === type);
   return {
     id: String(maintenant.getTime()),
@@ -18,11 +19,13 @@ export function creerSeance(type, historique, maintenant = new Date()) {
     pausee: false,
     repos: null, // chrono de repos en cours
     exercices: modele.exercices.map((exercice) => {
-      const proposition = proposer(exercice, dernierPassage(historique, exercice.nom));
+      const palier = palierPour(exercice, reglages);
+      const proposition = proposer(exercice, dernierPassage(historique, exercice.nom), palier);
       return {
         nom: exercice.nom,
         reps: exercice.reps,
         materiel: exercice.materiel,
+        palier,
         poids: proposition.poids,
         sets: proposition.reps.map((reps) => ({ reps, valide: false, poids: null, valideA: null })),
       };

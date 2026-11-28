@@ -659,6 +659,177 @@ h1, h2, p, ol { margin: 0; }
 .fin-bas { margin-top: auto; display: flex; flex-direction: column; gap: 10px; }
 .fin-bas p { font-size: 14px; color: var(--texte-discret); text-align: center; }
 
+/* Haut de l'Accueil (maquette Main) */
+.entete-accueil { display: flex; align-items: center; gap: 12px; }
+.entete-accueil div { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.salut { font-size: 17px; font-weight: 700; overflow-wrap: anywhere; }
+.date { font-size: 13px; color: var(--texte-discret); }
+
+.rond-profil {
+  width: 46px;
+  height: 46px;
+  flex-shrink: 0;
+  border-radius: 23px;
+  border: 2px solid var(--couleur);
+  background: var(--carte);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--police-titre);
+  font-size: 18px;
+  font-weight: 700;
+}
+
+/* Écran Réglages */
+.reglages { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+
+.reglages-entete {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: calc(20px + env(safe-area-inset-top)) 16px 12px;
+}
+
+.retour {
+  width: 44px;
+  height: 44px;
+  border-radius: 22px;
+  background: var(--carte);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.reglages-corps {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 4px 16px max(24px, env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.reglages-corps > * { flex-shrink: 0; }
+
+.carte {
+  background: var(--carte);
+  border-radius: 26px;
+  padding: 16px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.carte h2 { font-size: 15px; font-weight: 700; }
+.carte p { font-size: 13px; line-height: 1.45; color: var(--texte-secondaire); }
+.carte p:empty { display: none; }
+
+.champ { display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: var(--texte-discret); }
+
+/* 16px minimum : en dessous, l'iPhone zoome quand on touche le champ. */
+.champ input {
+  width: 100%;
+  min-width: 0;
+  height: 48px;
+  padding: 0 14px;
+  border: 1px solid var(--bouton);
+  border-radius: 14px;
+  background: var(--fond);
+  color: var(--texte);
+  font: inherit;
+  font-size: 16px;
+}
+
+.champ input[type='date'] { -webkit-appearance: none; appearance: none; display: block; line-height: 46px; }
+
+.reglage-ligne { display: flex; align-items: center; gap: 8px; }
+.reglage-nom { flex: 1; min-width: 0; font-size: 14px; line-height: 1.3; }
+
+.rond {
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  border: none;
+  border-radius: 22px;
+  background: var(--bouton);
+  color: var(--texte);
+  font-size: 20px;
+}
+
+.valeur {
+  min-width: 62px;
+  text-align: center;
+  font-family: var(--police-titre);
+  font-size: 17px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.nombre-saisi {
+  flex: 1;
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 6px;
+  font-family: var(--police-titre);
+  font-size: 26px;
+  font-weight: 700;
+}
+
+.nombre-saisi input {
+  width: 96px;
+  height: 44px;
+  border: none;
+  border-radius: 10px;
+  background: var(--fond);
+  color: var(--texte);
+  font: inherit;
+  text-align: center;
+}
+
+.carte details { border-top: 1px solid var(--bouton); }
+
+.carte summary {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.carte summary::-webkit-details-marker { display: none; }
+.carte summary { list-style: none; }
+.carte summary::after { content: '+'; margin-left: auto; font-size: 20px; color: var(--texte-discret); }
+.carte details[open] summary::after { content: '−'; }
+.carte ul { list-style: none; margin: 0; padding: 4px 0 12px; display: flex; flex-direction: column; gap: 10px; }
+.pastille { width: 10px; height: 10px; border-radius: 3px; }
+
+.carte .choix { flex-shrink: 0; }
+.choix:disabled { opacity: 0.4; cursor: default; }
+.choix[hidden] { display: none; }
+
+.bouton-fichier {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  cursor: pointer;
+}
+
+/* Le vrai bouton "fichier" est invisible et recouvre toute la zone. */
+.bouton-fichier input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  opacity: 0;
+  font-size: 0;
+  cursor: pointer;
+}
+
 /* Écrans pas encore construits */
 .carte-attente {
   background: var(--carte);
