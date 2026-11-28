@@ -1,13 +1,13 @@
 /* Polices rangées dans l'appli pour marcher sans réseau */
 @font-face {
   font-family: 'Inter';
-  src: url('../polices/inter.woff2') format('woff2');
+  src: url('./inter.woff2') format('woff2');
   font-weight: 100 900;
   font-display: swap;
 }
 @font-face {
   font-family: 'Space Grotesk';
-  src: url('../polices/space-grotesk.woff2') format('woff2');
+  src: url('./space-grotesk.woff2') format('woff2');
   font-weight: 300 700;
   font-display: swap;
 }

@@ -1,7 +1,7 @@
 // SERVICE WORKER : il garde une copie de l'appli sur le téléphone.
 // IMPORTANT : à chaque modification de l'appli, augmenter VERSION,
 // sinon le téléphone garde l'ancienne copie.
-const VERSION = '1';
+const VERSION = '2';
 const CACHE = `muscu-${VERSION}`;
 
 // Tous les fichiers nécessaires sans réseau.
@@ -9,16 +9,16 @@ const FICHIERS = [
   './',
   './index.html',
   './manifest.webmanifest',
-  './css/style.css',
-  './js/app.js',
-  './js/ecran-programme.js',
-  './js/icones.js',
-  './js/programme.js',
-  './polices/inter.woff2',
-  './polices/space-grotesk.woff2',
-  './icones/icone-180.png',
-  './icones/icone-192.png',
-  './icones/icone-512.png',
+  './style.css',
+  './app.js',
+  './ecran-programme.js',
+  './icones.js',
+  './programme.js',
+  './inter.woff2',
+  './space-grotesk.woff2',
+  './icone-180.png',
+  './icone-192.png',
+  './icone-512.png',
 ];
 
 // 1. Installation : on copie tous les fichiers.
