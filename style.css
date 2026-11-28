@@ -906,3 +906,88 @@ html.hauteur-corrigee #app { bottom: auto; height: var(--hauteur-app); }
   line-height: 1.5;
   color: var(--texte-secondaire);
 }
+
+/* ---------- Écran d'ouverture (logo Focus) ---------- */
+#lancement {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background: #000;
+  color: var(--accent);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  /* Sécurité : même en cas de problème, il disparaît au bout de 6 s. */
+  animation: l-secours 0.3s 6s forwards;
+}
+
+html.hauteur-corrigee #lancement { bottom: auto; height: var(--hauteur-app); }
+
+/* La sortie : le logo grandit et s'efface, l'appli apparaît. */
+#lancement.sort {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.45s ease;
+}
+
+.l-logo { width: 132px; height: 132px; overflow: visible; }
+#lancement.sort .l-logo { transform: scale(1.35); transition: transform 0.45s cubic-bezier(0.5, 0, 0.8, 0.4); }
+
+#lancement p { margin: 0; }
+
+.l-nom {
+  display: flex;
+  font-family: var(--police-titre);
+  font-size: 46px;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--texte);
+  /* Compense l'espace après la dernière lettre, pour rester centré. */
+  padding-left: 0.14em;
+}
+
+.l-auteur {
+  position: absolute;
+  left: 20px;
+  right: 20px;
+  bottom: calc(var(--bas) + 22px);
+  text-align: center;
+  font-size: 14px;
+  letter-spacing: 0.06em;
+  color: var(--texte-discret);
+  opacity: 0;
+  transition: opacity 0.4s ease;
+}
+
+.l-auteur.visible { opacity: 1; }
+
+@media (prefers-reduced-motion: no-preference) {
+  /* 1. Les 4 coins se referment, comme une mise au point */
+  .l-coin { animation: l-vise 0.75s cubic-bezier(0.2, 0.9, 0.25, 1.25) backwards; }
+  .l-c1 { --dx: -26px; --dy: -26px; }
+  .l-c2 { --dx: 26px; --dy: -26px; }
+  .l-c3 { --dx: 26px; --dy: 26px; }
+  .l-c4 { --dx: -26px; --dy: 26px; }
+  /* 2. L'haltère apparaît, d'abord flou puis net */
+  .l-haltere { transform-origin: 50px 50px; animation: l-net 0.6s 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.3) backwards; }
+  /* 3. Un éclat de lumière */
+  .l-logo { animation: l-eclat 0.9s 0.9s ease-in-out backwards; }
+  /* 4. Le nom, lettre après lettre */
+  .l-nom span { animation: l-lettre 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }
+  .l-nom span:nth-child(1) { animation-delay: 0.8s; }
+  .l-nom span:nth-child(2) { animation-delay: 0.87s; }
+  .l-nom span:nth-child(3) { animation-delay: 0.94s; }
+  .l-nom span:nth-child(4) { animation-delay: 1.01s; }
+  .l-nom span:nth-child(5) { animation-delay: 1.08s; }
+  .l-auteur { transition-delay: 1.1s; }
+}
+
+@keyframes l-vise { from { opacity: 0; transform: translate(var(--dx), var(--dy)); } }
+@keyframes l-net { from { opacity: 0; transform: scale(1.7); filter: blur(7px); } }
+@keyframes l-eclat { 45% { filter: drop-shadow(0 0 14px var(--accent)); } }
+@keyframes l-lettre { from { opacity: 0; transform: translateY(14px); filter: blur(4px); } }
+@keyframes l-secours { to { opacity: 0; visibility: hidden; } }

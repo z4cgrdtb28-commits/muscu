@@ -9,6 +9,7 @@ import { lireSeanceEnCours } from './base-de-donnees.js';
 import { fermerFeuille } from './feuille.js';
 import { surveillerHauteur } from './hauteur.js';
 import { sensDuPassage, passerA } from './navigation.js';
+import { lancer } from './lancement.js';
 
 surveillerHauteur();
 
@@ -92,7 +93,7 @@ async function afficherEcran() {
 
     document.getElementById('app').classList.toggle('plein-ecran', pleinEcran);
     if (!pleinEcran) afficherMenu(cle);
-    document.title = `Muscu · ${page.nom}`;
+    document.title = `Focus · ${page.nom}`;
 
     try {
       const aArreter = await page.afficher(ecran, parametre, estActuel);
@@ -122,7 +123,8 @@ async function demarrer() {
   afficherEcran();
 }
 
-demarrer();
+// Le logo s'affiche d'abord, puis l'appli démarre.
+lancer(demarrer);
 
 // Demande au téléphone de ne pas effacer les données pour faire de la place.
 navigator.storage?.persist?.().catch(() => {});

@@ -16,7 +16,7 @@ export function creerFichierSauvegarde({ seances, pesees, reglages }, maintenant
   };
   return new File(
     [JSON.stringify(contenu, null, 1)],
-    `muscu-sauvegarde-${dateLocale(maintenant)}.json`,
+    `focus-sauvegarde-${dateLocale(maintenant)}.json`,
     { type: 'application/json' },
   );
 }

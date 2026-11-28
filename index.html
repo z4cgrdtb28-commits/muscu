@@ -3,14 +3,15 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Muscu</title>
+  <title>Focus</title>
+  <link rel="preload" href="./oswald.woff2" as="font" type="font/woff2" crossorigin>
 
   <!-- Réglages pour l'installation sur l'écran d'accueil -->
   <link rel="manifest" href="./manifest.webmanifest">
   <meta name="theme-color" content="#08090B">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-title" content="Muscu">
+  <meta name="apple-mobile-web-app-title" content="Focus">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <link rel="apple-touch-icon" href="./icone-180.png">
   <link rel="icon" href="./icone-192.png">
@@ -20,6 +21,23 @@
   <script type="module" src="./app.js"></script>
 </head>
 <body>
+  <!-- Écran d'ouverture : logo Focus animé (voir lancement.js) -->
+  <div id="lancement" role="img" aria-label="Focus">
+    <svg class="l-logo" viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-linecap="round" aria-hidden="true">
+      <path class="l-coin l-c1" d="M18 34V27a9 9 0 0 1 9-9h7" stroke-width="6"/>
+      <path class="l-coin l-c2" d="M66 18h7a9 9 0 0 1 9 9v7" stroke-width="6"/>
+      <path class="l-coin l-c3" d="M82 66v7a9 9 0 0 1-9 9h-7" stroke-width="6"/>
+      <path class="l-coin l-c4" d="M34 82h-7a9 9 0 0 1-9-9v-7" stroke-width="6"/>
+      <g class="l-haltere">
+        <path d="M37 50H63" stroke-width="5"/>
+        <path d="M37 37V63M63 37V63" stroke-width="7"/>
+        <path d="M29 43V57M71 43V57" stroke-width="6"/>
+      </g>
+    </svg>
+    <p class="l-nom" aria-hidden="true"><span>F</span><span>o</span><span>c</span><span>u</span><span>s</span></p>
+    <p class="l-auteur"></p>
+  </div>
+
   <div id="app">
     <main id="ecran"></main>
     <div class="barre-haut" aria-hidden="true"></div>
